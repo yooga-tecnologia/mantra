@@ -2,11 +2,14 @@ import { Component, Element, Event, EventEmitter, h, Host, Listen, Prop, State, 
 
 import { classNames, setComponentClass } from '../../utils/utils';
 import { renderFieldLabel } from '../../shared/form-field/form-field-label';
-import { OptionsListItem, OptionsListProps, OptionsListRawItem, OptionsListSelectPayload, parseItems } from './options-list.types';
+import { filterItems, OptionsListItem, OptionsListProps, OptionsListRawItem, OptionsListSelectPayload, parseItems } from './options-list.types';
 
 const COMPONENT_PREFIX = setComponentClass('options-list');
 const DROPDOWN_MAX_HEIGHT = 213;
 const DROPDOWN_VIEWPORT_MARGIN = 8;
+const DEFAULT_NO_RESULTS_TEXT = 'Nenhum resultado encontrado';
+
+const isLetterOrNumber = (key: string): boolean => key.length === 1 && (key.toLowerCase() !== key.toUpperCase() || /\d/.test(key));
 
 interface DropdownPosition {
   top?: string;
@@ -32,8 +35,11 @@ export class OptionsList {
   @Prop() items: string | OptionsListRawItem[] = '[]';
   @Prop() value?: OptionsListProps['value'];
   @Prop() fullWidth?: OptionsListProps['fullWidth'] = false;
+  @Prop() searchable?: boolean = false;
+  @Prop() noResultsText?: OptionsListProps['noResultsText'] = DEFAULT_NO_RESULTS_TEXT;
 
   @State() parsedItems: OptionsListItem[] = [];
+  @State() searchTerm: string = '';
   @State() selectedValue: string | null = null;
   @State() isOpen: boolean = false;
   @State() focusedIndex: number = -1;
@@ -43,6 +49,8 @@ export class OptionsList {
 
   private hiddenInput!: HTMLInputElement;
   private headerEl!: HTMLElement;
+  private searchInputEl?: HTMLInputElement;
+  private shouldRevealFocusedItem = false;
   // Portal element rendered as direct child of document.body to avoid
   // position: fixed misalignment when ancestors have CSS transform applied.
   private portalEl: HTMLDivElement | null = null;
@@ -57,7 +65,12 @@ export class OptionsList {
 
   // Sync portal content whenever Stencil re-renders (e.g. focusedIndex or selectedValue change)
   componentDidUpdate() {
-    if (this.isOpen) this.renderPortalItems();
+    if (!this.isOpen) return;
+    this.renderPortalItems();
+    if (this.shouldRevealFocusedItem) {
+      this.shouldRevealFocusedItem = false;
+      this.revealFocusedItem();
+    }
   }
 
   disconnectedCallback() {
@@ -89,6 +102,14 @@ export class OptionsList {
   private get selectedLabel(): string | null {
     if (!this.selectedValue) return null;
     return this.parsedItems.find((item) => item.value === this.selectedValue)?.label ?? null;
+  }
+
+  private get filteredItems(): OptionsListItem[] {
+    return filterItems(this.parsedItems, this.searchTerm);
+  }
+
+  private get isSearchVisible(): boolean {
+    return !!this.searchable && this.isOpen;
   }
 
   private get displayText(): string {
@@ -166,7 +187,33 @@ export class OptionsList {
 
   private renderPortalItems(): void {
     if (!this.portalEl) return;
-    this.portalEl.innerHTML = this.parsedItems.map((item, i) => this.buildItemHTML(item, i)).join('');
+    const items = this.filteredItems;
+    this.portalEl.innerHTML =
+      items.length === 0 && this.searchTerm
+        ? `<div class="${COMPONENT_PREFIX}-no-results" role="status">${this.escapeHTML(this.noResultsText ?? DEFAULT_NO_RESULTS_TEXT)}</div>`
+        : items.map((item, i) => this.buildItemHTML(item, i)).join('');
+  }
+
+  // Scrolls only the portal; scrollIntoView() would also scroll the page and its ancestors.
+  private revealFocusedItem(): void {
+    const item = this.portalEl?.querySelector<HTMLElement>(`.${COMPONENT_PREFIX}-item-focused`);
+    if (!this.portalEl || !item) return;
+
+    const itemBottom = item.offsetTop + item.offsetHeight;
+    const visibleBottom = this.portalEl.scrollTop + this.portalEl.clientHeight;
+
+    // First/last items scroll to the edges so the list padding stays visible.
+    if (item.offsetTop < this.portalEl.scrollTop) {
+      this.portalEl.scrollTop = item.previousElementSibling ? item.offsetTop : 0;
+    } else if (itemBottom > visibleBottom) {
+      this.portalEl.scrollTop = item.nextElementSibling ? itemBottom - this.portalEl.clientHeight : this.portalEl.scrollHeight;
+    }
+  }
+
+  private moveFocus(step: number): void {
+    const lastIndex = this.filteredItems.length - 1;
+    this.focusedIndex = Math.min(Math.max(this.focusedIndex + step, 0), lastIndex);
+    this.shouldRevealFocusedItem = true;
   }
 
   private openPortal(position: DropdownPosition) {
@@ -181,7 +228,8 @@ export class OptionsList {
         const itemEl = (e.target as Element).closest('[data-index]');
         if (!itemEl) return;
         const index = parseInt(itemEl.getAttribute('data-index')!, 10);
-        if (!isNaN(index)) this.selectItem(this.parsedItems[index]);
+        const item = this.filteredItems[index];
+        if (item) this.selectItem(item);
       });
 
       document.body.appendChild(this.portalEl);
@@ -211,6 +259,27 @@ export class OptionsList {
     this.isOpen = false;
     this.focusedIndex = -1;
     this.opensAbove = false;
+    this.searchTerm = '';
+  }
+
+  private setSearchTerm(term: string): void {
+    this.searchTerm = term;
+    this.focusedIndex = term && this.filteredItems.length > 0 ? 0 : this.filteredItems.findIndex((item) => item.value === this.selectedValue);
+    if (this.portalEl) this.portalEl.scrollTop = 0;
+  }
+
+  private startSearch(firstKey: string): void {
+    this.setSearchTerm(firstKey);
+    this.searchInputEl?.focus();
+  }
+
+  private handleSearchInput(event: Event): void {
+    this.setSearchTerm((event.target as HTMLInputElement).value);
+  }
+
+  private handleClearClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.setSearchTerm('');
   }
 
   private isHeaderInViewport(): boolean {
@@ -226,12 +295,14 @@ export class OptionsList {
     this.opensAbove = position.opensAbove;
   }
 
-  private handleHeaderClick(): void {
+  private handleHeaderClick(event: MouseEvent): void {
+    if (this.isSearchVisible && event.target === this.searchInputEl) return;
     this.isOpen ? this.close() : this.open();
   }
 
   private handleKeyDown(event: KeyboardEvent): void {
     const { key } = event;
+    const isFromSearchInput = !!this.searchInputEl && event.target === this.searchInputEl;
 
     if (!this.isOpen) {
       if (key === 'Enter' || key === ' ') {
@@ -241,19 +312,28 @@ export class OptionsList {
       return;
     }
 
+    if (isFromSearchInput && key === ' ') return;
+
+    const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+    if (this.isSearchVisible && !isFromSearchInput && !hasModifier && isLetterOrNumber(key)) {
+      event.preventDefault();
+      this.startSearch(key);
+      return;
+    }
+
     switch (key) {
       case 'ArrowDown':
         event.preventDefault();
-        this.focusedIndex = Math.min(this.focusedIndex + 1, this.parsedItems.length - 1);
+        this.moveFocus(1);
         break;
       case 'ArrowUp':
         event.preventDefault();
-        this.focusedIndex = Math.max(this.focusedIndex - 1, 0);
+        this.moveFocus(-1);
         break;
       case 'Enter':
       case ' ': {
         event.preventDefault();
-        const focused = this.parsedItems[this.focusedIndex];
+        const focused = this.filteredItems[this.focusedIndex];
         if (focused) this.selectItem(focused);
         break;
       }
@@ -323,16 +403,48 @@ export class OptionsList {
           aria-labelledby={this.labelText ? this.labelId : undefined}
           aria-activedescendant={this.activedescendant}
           ref={(el) => (this.headerEl = el as HTMLElement)}
-          onClick={() => this.handleHeaderClick()}
+          onClick={(e) => this.handleHeaderClick(e)}
           onKeyDown={(e) => this.handleKeyDown(e)}
           onBlur={(e) => this.handleBlur(e)}
         >
-          <span class={textClass}>{this.displayText}</span>
-          <mnt-icon
-            class={caretClass}
-            icon="caret-down"
-            size="small"
-          />
+          {this.isSearchVisible ? (
+            <input
+              class={`${COMPONENT_PREFIX}-search-input`}
+              type="text"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls={this.listboxId}
+              aria-labelledby={this.labelText ? this.labelId : undefined}
+              placeholder={this.displayText}
+              value={this.searchTerm}
+              ref={(el) => (this.searchInputEl = el as HTMLInputElement)}
+              onInput={(e) => this.handleSearchInput(e)}
+              onBlur={(e) => this.handleBlur(e)}
+            />
+          ) : (
+            <span class={textClass}>{this.displayText}</span>
+          )}
+          {this.isSearchVisible && this.searchTerm ? (
+            <button
+              type="button"
+              tabindex="-1"
+              class={`${COMPONENT_PREFIX}-clear`}
+              aria-label="Limpar pesquisa"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => this.handleClearClick(e)}
+            >
+              <mnt-icon
+                icon="signalingErrorCircle"
+                size="small"
+              />
+            </button>
+          ) : (
+            <mnt-icon
+              class={caretClass}
+              icon="caret-down"
+              size="small"
+            />
+          )}
         </div>
       </Host>
     );
