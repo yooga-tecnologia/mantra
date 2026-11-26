@@ -256,7 +256,56 @@ describe('mnt-options-list', () => {
       (header as HTMLElement).click();
       await page.waitForChanges();
 
-      expect(header.getAttribute('aria-expanded')).toBe('true');
+      expect(header!.getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+
+  describe('Page scroll and resize', () => {
+    async function openWithHeaderAt(top: number) {
+      const page = await createComponent(`<mnt-options-list items='["a","b"]'></mnt-options-list>`);
+      const header = page.root!.querySelector('.mnt-options-list-header') as HTMLElement;
+      const setHeaderTop = (value: number) => {
+        header.getBoundingClientRect = () => ({ top: value, bottom: value + 40, left: 10, right: 210, width: 200, height: 40 }) as DOMRect;
+      };
+      setHeaderTop(top);
+      header.click();
+      await page.waitForChanges();
+      return { page, setHeaderTop };
+    }
+
+    const getPortal = (page: Awaited<ReturnType<typeof createComponent>>) => page.body.querySelector('.mnt-options-list-items') as HTMLElement;
+
+    it('SHOULD keep the list open and follow the header when the page scrolls', async () => {
+      const { page, setHeaderTop } = await openWithHeaderAt(100);
+      expect(getPortal(page).style.top).toBe('139px');
+
+      setHeaderTop(50);
+      page.win.dispatchEvent(new Event('scroll'));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(2);
+      expect(getPortal(page).style.top).toBe('89px');
+    });
+
+    it('SHOULD keep the list open and follow the header when the window resizes', async () => {
+      const { page, setHeaderTop } = await openWithHeaderAt(100);
+
+      setHeaderTop(60);
+      page.win.dispatchEvent(new Event('resize'));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(2);
+      expect(getPortal(page).style.top).toBe('99px');
+    });
+
+    it('SHOULD close the list when the header scrolls out of the viewport', async () => {
+      const { page, setHeaderTop } = await openWithHeaderAt(100);
+
+      setHeaderTop(-100);
+      page.win.dispatchEvent(new Event('scroll'));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(0);
     });
   });
 

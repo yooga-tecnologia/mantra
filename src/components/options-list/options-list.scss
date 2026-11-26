@@ -171,6 +171,7 @@ $color: map.get($options-list-color-scheme, neutral);
     background-color: map.get($color, background-color);
     border: 1px solid map.get($color, border-color-on-open);
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 4px 0;
 
     // Opens below the trigger — scale from top edge

@@ -5,7 +5,6 @@ import { renderFieldLabel } from '../../shared/form-field/form-field-label';
 import { OptionsListItem, OptionsListProps, OptionsListRawItem, OptionsListSelectPayload, parseItems } from './options-list.types';
 
 const COMPONENT_PREFIX = setComponentClass('options-list');
-// ~41px per item (21px line-height + 20px padding) × 5 items + 8px container padding
 const DROPDOWN_MAX_HEIGHT = 213;
 const DROPDOWN_VIEWPORT_MARGIN = 8;
 
@@ -38,7 +37,7 @@ export class OptionsList {
   @State() selectedValue: string | null = null;
   @State() isOpen: boolean = false;
   @State() focusedIndex: number = -1;
-  @State() dropdownPosition: DropdownPosition | null = null;
+  @State() opensAbove: boolean = false;
 
   @Event() optionSelect!: EventEmitter<OptionsListSelectPayload>;
 
@@ -58,9 +57,7 @@ export class OptionsList {
 
   // Sync portal content whenever Stencil re-renders (e.g. focusedIndex or selectedValue change)
   componentDidUpdate() {
-    if (this.isOpen && this.dropdownPosition && this.portalEl) {
-      this.renderPortal(this.dropdownPosition);
-    }
+    if (this.isOpen) this.renderPortalItems();
   }
 
   disconnectedCallback() {
@@ -77,14 +74,16 @@ export class OptionsList {
     this.selectedValue = newValue ?? null;
   }
 
-  @Listen('scroll', { target: 'window', passive: true })
-  onWindowScroll() {
-    if (this.isOpen) this.close();
+  // Capture also catches scrolls of inner containers (e.g. app layouts that scroll a div instead of the window).
+  @Listen('scroll', { target: 'window', passive: true, capture: true })
+  onWindowScroll(event: Event) {
+    if (!this.isOpen || this.portalEl?.contains(event.target as Node)) return;
+    this.updatePosition();
   }
 
   @Listen('resize', { target: 'window', passive: true })
   onWindowResize() {
-    if (this.isOpen) this.close();
+    if (this.isOpen) this.updatePosition();
   }
 
   private get selectedLabel(): string | null {
@@ -148,7 +147,7 @@ export class OptionsList {
     </div>`;
   }
 
-  private renderPortal(position: DropdownPosition) {
+  private applyPortalPosition(position: DropdownPosition) {
     if (!this.portalEl) return;
 
     this.portalEl.id = this.listboxId;
@@ -163,7 +162,10 @@ export class OptionsList {
       width: position.width,
       maxHeight: position.maxHeight,
     });
+  }
 
+  private renderPortalItems(): void {
+    if (!this.portalEl) return;
     this.portalEl.innerHTML = this.parsedItems.map((item, i) => this.buildItemHTML(item, i)).join('');
   }
 
@@ -184,37 +186,51 @@ export class OptionsList {
 
       document.body.appendChild(this.portalEl);
     }
-    this.renderPortal(position);
+    this.applyPortalPosition(position);
+    this.renderPortalItems();
   }
 
-  private closePortal() {
+  private closePortal(): void {
     if (this.portalEl) {
       this.portalEl.remove();
       this.portalEl = null;
     }
   }
 
-  private open() {
+  private open(): void {
     const position = this.computeDropdownPosition();
     if (!position) return;
-    this.dropdownPosition = position;
+    this.opensAbove = position.opensAbove;
     this.openPortal(position);
     this.isOpen = true;
     this.focusedIndex = this.parsedItems.findIndex((item) => item.value === this.selectedValue);
   }
 
-  private close() {
+  private close(): void {
     this.closePortal();
     this.isOpen = false;
     this.focusedIndex = -1;
-    this.dropdownPosition = null;
+    this.opensAbove = false;
   }
 
-  private handleHeaderClick() {
+  private isHeaderInViewport(): boolean {
+    const rect = this.headerEl.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+
+  private updatePosition(): void {
+    if (!this.isHeaderInViewport()) return this.close();
+    const position = this.computeDropdownPosition();
+    if (!position) return;
+    this.applyPortalPosition(position);
+    this.opensAbove = position.opensAbove;
+  }
+
+  private handleHeaderClick(): void {
     this.isOpen ? this.close() : this.open();
   }
 
-  private handleKeyDown(event: KeyboardEvent) {
+  private handleKeyDown(event: KeyboardEvent): void {
     const { key } = event;
 
     if (!this.isOpen) {
@@ -251,14 +267,14 @@ export class OptionsList {
     }
   }
 
-  private handleBlur(event: FocusEvent) {
+  private handleBlur(event: FocusEvent): void {
     const relatedTarget = event.relatedTarget as Node | null;
     if (this.host.contains(relatedTarget)) return;
     if (this.portalEl?.contains(relatedTarget)) return;
     this.close();
   }
 
-  private selectItem(item: OptionsListItem) {
+  private selectItem(item: OptionsListItem): void {
     const isDeselecting = this.selectedValue === item.value;
     this.selectedValue = isDeselecting ? null : item.value;
     this.close();
@@ -270,13 +286,13 @@ export class OptionsList {
     this.optionSelect.emit(isDeselecting ? null : { value: item.value, label: item.label });
   }
 
-  render() {
+  render(): HTMLElement {
     const isPlaceholder = !this.selectedLabel;
 
     const headerClass = classNames(
       `${COMPONENT_PREFIX}-header`,
       this.isOpen && `${COMPONENT_PREFIX}-header-open`,
-      this.isOpen && this.dropdownPosition?.opensAbove && `${COMPONENT_PREFIX}-header-open-above`,
+      this.isOpen && this.opensAbove && `${COMPONENT_PREFIX}-header-open-above`,
     );
     const caretClass = classNames(`${COMPONENT_PREFIX}-caret`, this.isOpen && `${COMPONENT_PREFIX}-caret-open`);
     const textClass = classNames(`${COMPONENT_PREFIX}-display-text`, isPlaceholder && `${COMPONENT_PREFIX}-display-text-placeholder`);
