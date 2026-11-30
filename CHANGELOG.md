@@ -5,6 +5,22 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 Este projeto segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e [Semantic Versioning](https://semver.org/lang/pt-BR/).
 eção de event handlers
 
+## [2.11.19] - 2026-11-30
+
+### 🚀 Adicionado
+
+- **OptionsList**:
+  - Habilita a opção de buscar por opções na lista;
+  - Corrige comportamento em dispositivos touch;
+
+- **DropdownMenu**:
+  - Customização de itens da lista (podendo utilizar `critical` ou `default`);
+  - Correção de estilos para seguir fielmente o protótipo;
+  - Acréscimo de exemplos funcionais à documentação do Storybook.
+
+- **OptionsList** e **DropdownMenu**:
+  - Melhoria de acessibilidade: Permite a navegação entre itens da lista, mesmo quando há muitas opções (uso de arrowUp, arrowDown)
+
 ## [2.11.18] - 2026-11-25
 
 ### 🚀 Adicionado

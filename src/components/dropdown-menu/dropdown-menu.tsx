@@ -10,6 +10,7 @@ const COMPONENT_PREFIX = setComponentClass('dropdown-menu');
 // ~41px per item × 8 items + 8px container padding
 const DROPDOWN_MAX_HEIGHT = 336;
 const DROPDOWN_VIEWPORT_MARGIN = 8;
+const FOCUSABLE_SELECTOR = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 interface DropdownPosition {
   top?: string;
@@ -70,14 +71,17 @@ export class DropdownMenu {
 
   @State() parsedItems: DropdownMenuItem[] = [];
   @State() isOpen: boolean = false;
-  @State() focusedIndex: number = -1;
   @State() dropdownPosition: DropdownPosition | null = null;
   @State() hasCustomTrigger: boolean = false;
+  /** Focusable element inside the trigger (mnt-button's button or slotted button). When null, the wrapper itself is the trigger. */
+  @State() innerTrigger: HTMLElement | null = null;
 
   @Event() menuSelect!: EventEmitter<DropdownMenuSelectPayload>;
 
   private triggerEl!: HTMLElement;
   private portalEl: HTMLDivElement | null = null;
+  // Not a @State: re-rendering rebuilds the items and makes the focus flicker.
+  private focusedIndex = -1;
   private readonly menuId = `${COMPONENT_PREFIX}-menu-${Math.random().toString(36).slice(2, 7)}`;
   private outsideClickHandler: ((e: MouseEvent) => void) | null = null;
 
@@ -87,9 +91,17 @@ export class DropdownMenu {
     this.hasCustomTrigger = !!this.host.querySelector('[slot="trigger"]');
   }
 
+  // Runs after load so child components (mnt-button, mnt-button-icon) have rendered their inner button.
+  componentDidLoad() {
+    this.innerTrigger = this.findInnerTrigger();
+  }
+
   componentDidUpdate() {
+    this.syncInnerTriggerAria();
     if (this.isOpen && this.dropdownPosition && this.portalEl) {
       this.renderPortal(this.dropdownPosition);
+      // renderPortal replaces the items, so focus must be restored on the new element.
+      this.focusItem(this.focusedIndex);
     }
   }
 
@@ -112,9 +124,36 @@ export class DropdownMenu {
     if (this.isOpen) this.close();
   }
 
-  private get activedescendant(): string | undefined {
-    if (!this.isOpen || this.focusedIndex < 0) return undefined;
-    return this.itemId(this.focusedIndex);
+  private get navigableIndices(): number[] {
+    return this.parsedItems.map((item, i) => (item.disabled ? null : i)).filter((i): i is number => i !== null);
+  }
+
+  private moveFocusTo(index: number | undefined): void {
+    if (index === undefined) return;
+    this.focusedIndex = index;
+    this.focusItem(index);
+  }
+
+  private focusItem(index: number): void {
+    if (index < 0) return;
+    this.portalEl?.querySelector<HTMLElement>(`[data-index="${index}"]`)?.focus();
+  }
+
+  private findInnerTrigger(): HTMLElement | null {
+    const root = this.hasCustomTrigger ? this.host.querySelector<HTMLElement>('[slot="trigger"]') : this.triggerEl?.querySelector<HTMLElement>('mnt-button');
+    if (!root) return null;
+    return root.matches(FOCUSABLE_SELECTOR) ? root : root.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+  }
+
+  private syncInnerTriggerAria(): void {
+    if (!this.innerTrigger) return;
+    this.innerTrigger.setAttribute('aria-haspopup', 'menu');
+    this.innerTrigger.setAttribute('aria-expanded', String(this.isOpen));
+    this.innerTrigger.setAttribute('aria-controls', this.menuId);
+  }
+
+  private focusTrigger(): void {
+    (this.innerTrigger ?? this.triggerEl)?.focus();
   }
 
   private itemId(index: number): string {
@@ -155,20 +194,15 @@ export class DropdownMenu {
   }
 
   private buildItemHTML(item: DropdownMenuItem, index: number): string {
-    const isFocused = index === this.focusedIndex;
     const isSelected = this.selectedValue !== undefined && item.value === this.selectedValue;
     const separatorHTML = item.separator ? `<div class="${COMPONENT_PREFIX}-separator" role="separator"></div>` : '';
-    const iconHTML = item.icon
-      ? `<mnt-icon class="${COMPONENT_PREFIX}-item-icon" icon="${this.escapeHTML(item.icon)}" size="small"></mnt-icon>`
-      : '';
-    const checkHTML = isSelected
-      ? `<mnt-icon class="${COMPONENT_PREFIX}-item-check" icon="check" size="small"></mnt-icon>`
-      : '';
+    const iconHTML = item.icon ? `<mnt-icon class="${COMPONENT_PREFIX}-item-icon" icon="${this.escapeHTML(item.icon)}" size="small"></mnt-icon>` : '';
+    const checkHTML = isSelected ? `<mnt-icon class="${COMPONENT_PREFIX}-item-check" icon="check" size="small"></mnt-icon>` : '';
     const classes = [
       `${COMPONENT_PREFIX}-item`,
       isSelected && `${COMPONENT_PREFIX}-item-selected`,
       item.disabled && `${COMPONENT_PREFIX}-item-disabled`,
-      isFocused && `${COMPONENT_PREFIX}-item-focused`,
+      item.color ? `${COMPONENT_PREFIX}-item-${item.color}` : `${COMPONENT_PREFIX}-item-default`,
     ]
       .filter(Boolean)
       .join(' ');
@@ -177,6 +211,7 @@ export class DropdownMenu {
       id="${this.itemId(index)}"
       class="${classes}"
       role="menuitemradio"
+      tabindex="-1"
       aria-checked="${isSelected}"
       aria-disabled="${item.disabled ?? false}"
       data-index="${index}"
@@ -207,12 +242,20 @@ export class DropdownMenu {
       this.portalEl = document.createElement('div');
 
       this.portalEl.addEventListener('mousedown', (e: MouseEvent) => e.preventDefault());
+      this.portalEl.addEventListener('keydown', (e: KeyboardEvent) => this.handleKeyDown(e));
 
       this.portalEl.addEventListener('click', (e: MouseEvent) => {
         const itemEl = (e.target as Element).closest('[data-index]');
         if (!itemEl) return;
         const index = parseInt(itemEl.getAttribute('data-index')!, 10);
-        if (!isNaN(index)) this.selectItem(this.parsedItems[index]);
+        const item = this.parsedItems[index];
+        if (!item) return;
+        if (item.disabled) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        this.selectItem(item);
       });
 
       document.body.appendChild(this.portalEl);
@@ -227,13 +270,13 @@ export class DropdownMenu {
     }
   }
 
-  private open() {
+  private open(initialFocusIndex: number = -1) {
     const position = this.computeDropdownPosition();
     if (!position) return;
     this.dropdownPosition = position;
     this.openPortal(position);
     this.isOpen = true;
-    this.focusedIndex = -1;
+    this.focusedIndex = initialFocusIndex;
 
     if (this.closeOnOutsideClick) {
       this.outsideClickHandler = (e: MouseEvent) => {
@@ -252,7 +295,10 @@ export class DropdownMenu {
       document.removeEventListener('click', this.outsideClickHandler);
       this.outsideClickHandler = null;
     }
+    // A focused index means focus was moved into the items (see componentDidUpdate).
+    const hadFocusInside = this.isOpen && this.focusedIndex >= 0;
     this.closePortal();
+    if (hadFocusInside) this.focusTrigger();
     this.isOpen = false;
     this.focusedIndex = -1;
     this.dropdownPosition = null;
@@ -266,29 +312,27 @@ export class DropdownMenu {
   private handleKeyDown(event: KeyboardEvent) {
     const { key } = event;
 
+    const navigableIndices = this.navigableIndices;
+    const firstIndex = navigableIndices[0] ?? -1;
+    const lastIndex = navigableIndices[navigableIndices.length - 1] ?? -1;
+
     if (!this.isOpen) {
-      if (key === 'Enter' || key === ' ' || key === 'ArrowDown') {
+      if (key === 'Enter' || key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
         event.preventDefault();
-        this.open();
+        this.open(key === 'ArrowUp' ? lastIndex : firstIndex);
       }
       return;
     }
 
-    const navigableIndices = this.parsedItems
-      .map((item, i) => (item.disabled ? null : i))
-      .filter((i): i is number => i !== null);
-
     switch (key) {
       case 'ArrowDown': {
         event.preventDefault();
-        const next = navigableIndices.find((i) => i > this.focusedIndex);
-        if (next !== undefined) this.focusedIndex = next;
+        this.moveFocusTo(navigableIndices.find((i) => i > this.focusedIndex));
         break;
       }
       case 'ArrowUp': {
         event.preventDefault();
-        const prev = [...navigableIndices].reverse().find((i) => i < this.focusedIndex);
-        if (prev !== undefined) this.focusedIndex = prev;
+        this.moveFocusTo(this.focusedIndex < 0 ? lastIndex : [...navigableIndices].reverse().find((i) => i < this.focusedIndex));
         break;
       }
       case 'Enter':
@@ -325,11 +369,11 @@ export class DropdownMenu {
     // Use iconRight as caret by default; if consumer sets iconLeft, the caret
     // goes to iconRight automatically. If they explicitly pass iconRight, we respect it.
     const resolvedIconRight = this.iconRight ?? 'caret-down';
+    // A focusable wrapper around a focusable trigger would create two tab stops and nested buttons.
+    const isWrapperTrigger = this.hasCustomTrigger && !this.innerTrigger;
 
     return (
-      <Host
-        class={classNames(COMPONENT_PREFIX, this.fullWidth && `${COMPONENT_PREFIX}-full-width`)}
-      >
+      <Host class={classNames(COMPONENT_PREFIX, this.fullWidth && `${COMPONENT_PREFIX}-full-width`)}>
         {/*
           The wrapper is the measurement anchor for dropdown positioning.
           It carries ARIA attributes and keyboard handling for both trigger modes.
@@ -340,16 +384,12 @@ export class DropdownMenu {
         */}
         <div
           ref={(el) => (this.triggerEl = el as HTMLElement)}
-          class={classNames(
-            `${COMPONENT_PREFIX}-trigger-anchor`,
-            this.fullWidth && `${COMPONENT_PREFIX}-trigger-anchor-full-width`,
-          )}
-          role={this.hasCustomTrigger ? 'button' : undefined}
-          tabindex={this.hasCustomTrigger ? '0' : undefined}
-          aria-haspopup="menu"
-          aria-expanded={String(this.isOpen)}
-          aria-controls={this.menuId}
-          aria-activedescendant={this.activedescendant}
+          class={classNames(`${COMPONENT_PREFIX}-trigger-anchor`, this.fullWidth && `${COMPONENT_PREFIX}-trigger-anchor-full-width`)}
+          role={isWrapperTrigger ? 'button' : undefined}
+          tabindex={isWrapperTrigger ? '0' : undefined}
+          aria-haspopup={isWrapperTrigger ? 'menu' : undefined}
+          aria-expanded={isWrapperTrigger ? String(this.isOpen) : undefined}
+          aria-controls={isWrapperTrigger ? this.menuId : undefined}
           onClick={this.hasCustomTrigger ? () => this.handleTriggerClick() : undefined}
           onKeyDown={(e) => this.handleKeyDown(e)}
           onBlur={(e) => this.handleBlur(e)}
