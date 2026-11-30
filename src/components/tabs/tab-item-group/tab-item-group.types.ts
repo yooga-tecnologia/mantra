@@ -13,4 +13,5 @@ export interface TabItemGroupProps {
   tabs: TabItem[];
   selectedId?: string;
   orientation?: TabOrientation;
+  fullWidth?: boolean;
 }

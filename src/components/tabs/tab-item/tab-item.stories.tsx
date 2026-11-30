@@ -15,7 +15,7 @@ const TabItemTemplate = (props: Partial<TabItemProps>) =>
   ></mnt-tab-item>`;
 
 const meta: Meta = {
-  title: 'Navigation/TabItem',
+  title: 'Navigation/Tabs/TabItem',
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
@@ -76,13 +76,13 @@ export const Disabled: Story = {
 
 /** Com ícone — o layout interno muda para coluna (ícone acima do label). */
 export const WithIcon: Story = {
-  args: { tabId: 'tab-1', label: 'Pedidos', icon: 'list' },
+  args: { tabId: 'tab-1', label: 'Pedidos', icon: 'starOutline' },
   render: TabItemTemplate,
 };
 
 /** Com ícone e selecionado. */
 export const WithIconSelected: Story = {
-  args: { tabId: 'tab-1', label: 'Pedidos', icon: 'list', selected: true },
+  args: { tabId: 'tab-1', label: 'Pedidos', icon: 'starOutline', selected: true },
   render: TabItemTemplate,
 };
 

@@ -1,6 +1,6 @@
 import { Component, Host, Prop, Event, EventEmitter, h } from '@stencil/core';
 
-import { classNames, setComponentClass } from '../../utils/utils';
+import { classNames, setComponentClass } from '../../../utils/utils';
 import type { TabItemProps } from './tab-item.types';
 
 const COMPONENT_PREFIX = setComponentClass('tab-item');
