@@ -21,9 +21,9 @@ const WITH_DISABLED_TAB = JSON.stringify([
 ]);
 
 const WITH_ICONS_TABS = JSON.stringify([
-  { id: 'pedidos', label: 'Pedidos', icon: 'list' },
-  { id: 'finalizados', label: 'Finalizados', icon: 'check-circle' },
-  { id: 'cancelados', label: 'Cancelados', icon: 'x-circle' },
+  { id: 'pedidos', label: 'Pedidos', icon: 'starOutline' },
+  { id: 'finalizados', label: 'Finalizados', icon: 'doubleCheck' },
+  { id: 'cancelados', label: 'Cancelados', icon: 'closeCircle' },
 ]);
 
 const VERTICAL_TABS = JSON.stringify([
@@ -40,12 +40,13 @@ const GroupTemplate = (props: Partial<TabItemGroupProps> & { tabs: string; selec
     tabs='${props.tabs}'
     ${props.selectedId ? `selected-id="${props.selectedId}"` : ''}
     ${props.orientation ? `orientation="${props.orientation}"` : ''}
+    ${props.fullWidth ? 'full-width' : ''}
   ></mnt-tab-item-group>`;
 
 // ── Meta ─────────────────────────────────────────────────────────────────────
 
 const meta: Meta = {
-  title: 'Navigation/TabItemGroup',
+  title: 'Navigation/Tabs/TabItemGroup',
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
@@ -60,6 +61,9 @@ O \`mnt-tab-item-group\` agrupa e gerencia a navegação entre abas, controlando
 - \`tabs\` *(obrigatório)*: array de abas (JSON string ou array direto). Cada item aceita \`id\`, \`label\`, \`icon?\`, \`disabled?\`
 - \`selected-id\`: aba pré-selecionada. Se omitido, seleciona a primeira aba não desabilitada
 - \`orientation\`: \`horizontal\` (padrão) ou \`vertical\`
+- \`full-width\`: divide o container em seções iguais, uma por aba
+
+**Responsividade:** quando as abas não cabem na largura disponível, o grupo rola horizontalmente sem alargar a página.
 
 **Evento:**
 - \`tabChange\`: emite o \`id\` da aba clicada sempre que a seleção muda
@@ -75,6 +79,7 @@ O \`mnt-tab-item-group\` agrupa e gerencia a navegação entre abas, controlando
       options: ['horizontal', 'vertical'],
       description: 'Orientação do grupo de abas.',
     },
+    fullWidth: { control: 'boolean', description: 'Divide o container em seções iguais, uma por aba.' },
   },
 };
 
@@ -83,19 +88,19 @@ export default meta;
 /** Grupo básico com 4 abas horizontais. A primeira aba é selecionada por padrão. */
 export const Default: Story = {
   args: { tabs: BASIC_TABS },
-  render: GroupTemplate,
+  render: (props) => GroupTemplate(props as Partial<TabItemGroupProps> & { tabs: string; selectedId?: string }),
 };
 
 /** Aba pré-selecionada via `selected-id`. */
 export const WithPreselectedTab: Story = {
   args: { tabs: BASIC_TABS, selectedId: 'finalizados' },
-  render: GroupTemplate,
+  render: (props) => GroupTemplate(props as Partial<TabItemGroupProps> & { tabs: string; selectedId?: string }),
 };
 
 /** Uma das abas está desabilitada — não pode ser selecionada. */
 export const WithDisabledTab: Story = {
   args: { tabs: WITH_DISABLED_TAB },
-  render: GroupTemplate,
+  render: (props) => GroupTemplate(props as Partial<TabItemGroupProps> & { tabs: string; selectedId?: string }),
 };
 
 /**
@@ -103,7 +108,30 @@ export const WithDisabledTab: Story = {
  */
 export const WithIcons: Story = {
   args: { tabs: WITH_ICONS_TABS },
-  render: GroupTemplate,
+  render: (props) => GroupTemplate(props as Partial<TabItemGroupProps> & { tabs: string; selectedId?: string }),
+};
+
+/** Com `full-width`, as abas dividem a largura do container em seções iguais. */
+export const FullWidth: Story = {
+  args: { tabs: BASIC_TABS, fullWidth: true },
+  render: (props) => GroupTemplate(props as Partial<TabItemGroupProps> & { tabs: string; selectedId?: string }),
+};
+
+/**
+ * Com mais abas do que cabem na largura, o grupo rola horizontalmente e a primeira aba ganha recuo de 52px.
+ * Reduza a largura do canvas para ver o comportamento.
+ */
+export const Scrollable: Story = {
+  args: {
+    tabs: JSON.stringify(
+      ['Pedidos', 'Finalizados', 'Cancelados', 'Agendados', 'Em preparo', 'Entregues', 'Devolvidos', 'Arquivados'].map((label) => ({
+        id: label.toLowerCase().replace(/\s/g, '-'),
+        label,
+      })),
+    ),
+  },
+  render: (props) => GroupTemplate(props as Partial<TabItemGroupProps> & { tabs: string; selectedId?: string }),
+  decorators: [(story) => `<div style="max-width: 360px; border: 1px dashed #E5E7E8;">${story()}</div>`],
 };
 
 /**
@@ -130,26 +158,40 @@ export const Vertical: Story = {
  * Abra o Console do navegador e clique nas abas para ver o evento.
  */
 export const WithEventListener: Story = {
-  render: () => `
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <mnt-tab-item-group
-        id="tab-group-demo"
-        tabs='${BASIC_TABS}'
-      ></mnt-tab-item-group>
-      <p id="tab-output" style="font-size: 14px; color: #4B5053; margin: 0;">
+  // Scripts inserted via innerHTML never run, so the listener must be attached here.
+  render: () => {
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display: flex; flex-direction: column; gap: 16px;';
+    wrapper.innerHTML = `
+      <mnt-tab-item-group tabs='${BASIC_TABS}'></mnt-tab-item-group>
+      <p style="font-size: 14px; color: #4B5053; margin: 0;">
         Aba ativa: <strong>pedidos</strong>
       </p>
-    </div>
-    <script>
-      (function () {
-        var group = document.getElementById('tab-group-demo');
-        var output = document.getElementById('tab-output');
-        if (group) {
-          group.addEventListener('tabChange', function (e) {
-            output.innerHTML = 'Aba ativa: <strong>' + e.detail + '</strong>';
-          });
-        }
-      })();
-    </script>
-  `,
+    `;
+
+    const activeTabLabel = wrapper.querySelector('strong');
+    wrapper.querySelector('mnt-tab-item-group')?.addEventListener('tabChange', (event: Event) => {
+      const tabId = (event as CustomEvent<string>).detail;
+      console.log('tabChange:', tabId);
+      if (activeTabLabel) activeTabLabel.textContent = tabId;
+    });
+
+    return wrapper;
+  },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      source: {
+        code: `<mnt-tab-item-group id="my-tabs" tabs='${BASIC_TABS}'></mnt-tab-item-group>
+
+<script>
+  const tabs = document.querySelector('#my-tabs');
+
+  tabs.addEventListener('tabChange', (event) => {
+    console.log('Aba ativa:', event.detail);
+  });
+</script>`,
+      },
+    },
+  },
 };

@@ -1,0 +1,26 @@
+@use "sass:map";
+@use "../../../shared/theme/core/theme" as theme;
+
+$component-prefix: theme.get-prefix('tab-item-group');
+$child-prefix: theme.get-prefix('tab-item');
+
+@mixin set-tab-group-horizontal-styles() {
+  .#{$component-prefix}-horizontal {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 16px;
+    // Full width at minimum, growing with the tabs so the divider follows the scroll.
+    width: max-content;
+    min-width: 100%;
+
+    // flex-basis 0 splits the width equally; min-width: auto keeps labels from shrinking, so overflow falls back to scrolling.
+    &.#{$component-prefix}-full-width > mnt-tab-item {
+      flex: 1 1 0;
+
+      > .#{$child-prefix} {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}

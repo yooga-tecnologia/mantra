@@ -1,7 +1,7 @@
 import { newSpecPage } from '@stencil/core/testing';
 
 import { OptionsList } from './options-list';
-import { parseItems, normalizeItem } from './options-list.types';
+import { parseItems, normalizeItem, filterItems } from './options-list.types';
 
 async function createComponent(html: string) {
   return newSpecPage({ components: [OptionsList], html });
@@ -89,7 +89,234 @@ describe('parseItems()', () => {
   });
 });
 
+describe('filterItems()', () => {
+  const items = parseItems(['Pão de queijo', 'Café', 'Suco de LARANJA']);
+
+  it('SHOULD return all items when the term is empty or blank', () => {
+    expect(filterItems(items, '')).toEqual(items);
+    expect(filterItems(items, '   ')).toEqual(items);
+  });
+
+  it('SHOULD match ignoring case and accents', () => {
+    expect(filterItems(items, 'pao').map((i) => i.label)).toEqual(['Pão de queijo']);
+    expect(filterItems(items, 'CAFE').map((i) => i.label)).toEqual(['Café']);
+    expect(filterItems(items, 'laranja').map((i) => i.label)).toEqual(['Suco de LARANJA']);
+  });
+
+  it('SHOULD match terms in the middle of the label', () => {
+    expect(filterItems(items, 'de').map((i) => i.label)).toEqual(['Pão de queijo', 'Suco de LARANJA']);
+  });
+
+  it('SHOULD return an empty array when nothing matches', () => {
+    expect(filterItems(items, 'xyz')).toEqual([]);
+  });
+});
+
 describe('mnt-options-list', () => {
+  describe('Search', () => {
+    const ITEMS = `'["Pão de queijo","Café","Suco"]'`;
+
+    async function openSearchable(extraAttrs = '') {
+      const page = await createComponent(`<mnt-options-list searchable items=${ITEMS} ${extraAttrs}></mnt-options-list>`);
+      const header = page.root.querySelector('.mnt-options-list-header') as HTMLElement;
+      header.click();
+      await page.waitForChanges();
+      const getInput = () => page.root.querySelector('.mnt-options-list-search-input') as HTMLInputElement;
+      const typeInInput = async (value: string) => {
+        getInput().value = value;
+        getInput().dispatchEvent(new Event('input', { bubbles: true }));
+        await page.waitForChanges();
+      };
+      return { page, header, getInput, typeInInput };
+    }
+
+    const getLabels = (page: Awaited<ReturnType<typeof createComponent>>) => Array.from(getItems(page)).map((el) => el.textContent.trim());
+
+    it('SHOULD NOT render a search input when searchable is not set', async () => {
+      const page = await createComponent(`<mnt-options-list items=${ITEMS}></mnt-options-list>`);
+      (page.root.querySelector('.mnt-options-list-header') as HTMLElement).click();
+      await page.waitForChanges();
+
+      expect(page.root.querySelector('.mnt-options-list-search-input')).toBeNull();
+    });
+
+    it('SHOULD render the search input only while the list is open', async () => {
+      const page = await createComponent(`<mnt-options-list searchable items=${ITEMS}></mnt-options-list>`);
+      expect(page.root.querySelector('.mnt-options-list-search-input')).toBeNull();
+
+      (page.root.querySelector('.mnt-options-list-header') as HTMLElement).click();
+      await page.waitForChanges();
+
+      expect(page.root.querySelector('.mnt-options-list-search-input')).not.toBeNull();
+    });
+
+    it('SHOULD NOT focus the search input automatically when opening', async () => {
+      const page = await createComponent(`<mnt-options-list searchable items=${ITEMS}></mnt-options-list>`);
+      const header = page.root.querySelector('.mnt-options-list-header') as HTMLElement;
+      const focusedTargets: EventTarget[] = [];
+      page.root.addEventListener('focus', (e) => focusedTargets.push(e.target));
+
+      header.click();
+      await page.waitForChanges();
+
+      expect(focusedTargets).not.toContain(page.root.querySelector('.mnt-options-list-search-input'));
+    });
+
+    it('SHOULD filter items ignoring case and accents when typing in the input', async () => {
+      const { page, typeInInput } = await openSearchable();
+
+      await typeInInput('pao');
+
+      expect(getLabels(page)).toEqual(['Pão de queijo']);
+    });
+
+    it('SHOULD start the search and focus the input when a letter is typed on the header', async () => {
+      const { page, header, getInput } = await openSearchable();
+      const focusSpy = jest.spyOn(getInput(), 'focus');
+
+      const event = new KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true });
+      header.dispatchEvent(event);
+      await page.waitForChanges();
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(focusSpy).toHaveBeenCalled();
+      expect(getInput().value).toBe('f');
+      expect(getLabels(page)).toEqual(['Café']);
+    });
+
+    it('SHOULD start the search when a number is typed on the header', async () => {
+      const page = await createComponent(`<mnt-options-list searchable items='["Mesa 1","Mesa 2"]'></mnt-options-list>`);
+      const header = page.root.querySelector('.mnt-options-list-header') as HTMLElement;
+      header.click();
+      await page.waitForChanges();
+
+      header.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+      await page.waitForChanges();
+
+      expect(getLabels(page)).toEqual(['Mesa 2']);
+    });
+
+    it('SHOULD ignore letters typed with modifier keys (e.g. Ctrl+C)', async () => {
+      const { page, header } = await openSearchable();
+
+      header.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true }));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(3);
+    });
+
+    it('SHOULD NOT start a search on the header when searchable is not set', async () => {
+      const page = await createComponent(`<mnt-options-list items=${ITEMS}></mnt-options-list>`);
+      const header = page.root.querySelector('.mnt-options-list-header') as HTMLElement;
+      header.click();
+      await page.waitForChanges();
+
+      header.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(3);
+    });
+
+    it('SHOULD show the default no-results message when nothing matches', async () => {
+      const { page, typeInInput } = await openSearchable();
+
+      await typeInInput('xyz');
+
+      expect(getItems(page).length).toBe(0);
+      expect(page.body.querySelector('.mnt-options-list-no-results').textContent.trim()).toBe('Nenhum resultado encontrado');
+    });
+
+    it('SHOULD show a custom no-results message when no-results-text is set', async () => {
+      const { page, typeInInput } = await openSearchable('no-results-text="Nada por aqui"');
+
+      await typeInInput('xyz');
+
+      expect(page.body.querySelector('.mnt-options-list-no-results').textContent.trim()).toBe('Nada por aqui');
+    });
+
+    it('SHOULD show the clear button instead of the caret only while there is a term', async () => {
+      const { page, typeInInput } = await openSearchable();
+      expect(page.root.querySelector('.mnt-options-list-clear')).toBeNull();
+      expect(page.root.querySelector('.mnt-options-list-caret')).not.toBeNull();
+
+      await typeInInput('pao');
+
+      expect(page.root.querySelector('.mnt-options-list-clear')).not.toBeNull();
+      expect(page.root.querySelector('.mnt-options-list-caret')).toBeNull();
+    });
+
+    it('SHOULD clear the term and keep the list open when the clear button is clicked', async () => {
+      const { page, getInput, typeInInput } = await openSearchable();
+      await typeInInput('pao');
+
+      (page.root.querySelector('.mnt-options-list-clear') as HTMLElement).click();
+      await page.waitForChanges();
+
+      expect(getInput().value).toBe('');
+      expect(getItems(page).length).toBe(3);
+    });
+
+    it('SHOULD keep the list open when the search input is clicked', async () => {
+      const { page, getInput } = await openSearchable();
+
+      getInput().click();
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(3);
+    });
+
+    it('SHOULD select the first match with Enter after typing', async () => {
+      const { page, getInput, typeInInput } = await openSearchable();
+      const spy = jest.fn();
+      page.root.addEventListener('optionSelect', spy);
+      await typeInInput('suco');
+
+      getInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await page.waitForChanges();
+
+      expect(spy.mock.calls[0][0].detail).toEqual({ value: 'Suco', label: 'Suco' });
+    });
+
+    it('SHOULD select the clicked item from the filtered list', async () => {
+      const { page, typeInInput } = await openSearchable();
+      const spy = jest.fn();
+      page.root.addEventListener('optionSelect', spy);
+      await typeInInput('caf');
+
+      (getItems(page)[0] as HTMLElement).click();
+      await page.waitForChanges();
+
+      expect(spy.mock.calls[0][0].detail).toEqual({ value: 'Café', label: 'Café' });
+    });
+
+    it('SHOULD NOT select an item when Space is typed in the search input', async () => {
+      const { page, getInput, typeInInput } = await openSearchable();
+      const spy = jest.fn();
+      page.root.addEventListener('optionSelect', spy);
+      await typeInInput('pao');
+
+      const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+      getInput().dispatchEvent(event);
+      await page.waitForChanges();
+
+      expect(spy).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('SHOULD reset the term when the list is closed and reopened', async () => {
+      const { page, header, getInput, typeInInput } = await openSearchable();
+      await typeInInput('pao');
+
+      getInput().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await page.waitForChanges();
+      header.click();
+      await page.waitForChanges();
+
+      expect(getInput().value).toBe('');
+      expect(getItems(page).length).toBe(3);
+    });
+  });
+
   describe('Label', () => {
     it('SHOULD NOT render a label element when labelText is not provided', async () => {
       const page = await createComponent(`<mnt-options-list></mnt-options-list>`);
@@ -256,7 +483,56 @@ describe('mnt-options-list', () => {
       (header as HTMLElement).click();
       await page.waitForChanges();
 
-      expect(header.getAttribute('aria-expanded')).toBe('true');
+      expect(header!.getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+
+  describe('Page scroll and resize', () => {
+    async function openWithHeaderAt(top: number) {
+      const page = await createComponent(`<mnt-options-list items='["a","b"]'></mnt-options-list>`);
+      const header = page.root!.querySelector('.mnt-options-list-header') as HTMLElement;
+      const setHeaderTop = (value: number) => {
+        header.getBoundingClientRect = () => ({ top: value, bottom: value + 40, left: 10, right: 210, width: 200, height: 40 }) as DOMRect;
+      };
+      setHeaderTop(top);
+      header.click();
+      await page.waitForChanges();
+      return { page, setHeaderTop };
+    }
+
+    const getPortal = (page: Awaited<ReturnType<typeof createComponent>>) => page.body.querySelector('.mnt-options-list-items') as HTMLElement;
+
+    it('SHOULD keep the list open and follow the header when the page scrolls', async () => {
+      const { page, setHeaderTop } = await openWithHeaderAt(100);
+      expect(getPortal(page).style.top).toBe('139px');
+
+      setHeaderTop(50);
+      page.win.dispatchEvent(new Event('scroll'));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(2);
+      expect(getPortal(page).style.top).toBe('89px');
+    });
+
+    it('SHOULD keep the list open and follow the header when the window resizes', async () => {
+      const { page, setHeaderTop } = await openWithHeaderAt(100);
+
+      setHeaderTop(60);
+      page.win.dispatchEvent(new Event('resize'));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(2);
+      expect(getPortal(page).style.top).toBe('99px');
+    });
+
+    it('SHOULD close the list when the header scrolls out of the viewport', async () => {
+      const { page, setHeaderTop } = await openWithHeaderAt(100);
+
+      setHeaderTop(-100);
+      page.win.dispatchEvent(new Event('scroll'));
+      await page.waitForChanges();
+
+      expect(getItems(page).length).toBe(0);
     });
   });
 
@@ -604,6 +880,52 @@ describe('mnt-options-list', () => {
 
       expect(getItems(page).length).toBe(0);
       expect(page.body.querySelectorAll('.mnt-options-list-item-focused').length).toBe(0);
+    });
+  });
+
+  describe('Keyboard navigation scroll', () => {
+    const ITEM_HEIGHT = 40;
+    const VISIBLE_HEIGHT = 120;
+
+    it('SHOULD scroll the list so the focused option stays visible with ArrowDown and ArrowUp', async () => {
+      const items = JSON.stringify(Array.from({ length: 10 }, (_, i) => `Item ${i}`));
+      const page = await createComponent(`<mnt-options-list items='${items}'></mnt-options-list>`);
+      const header = page.root.querySelector('.mnt-options-list-header') as HTMLElement;
+      header.click();
+      await page.waitForChanges();
+
+      const portal = page.body.querySelector('.mnt-options-list-items') as HTMLElement;
+      const itemPrototype = Object.getPrototypeOf(getItems(page)[0]);
+      Object.defineProperty(itemPrototype, 'offsetTop', {
+        configurable: true,
+        get() {
+          return Number(this.getAttribute('data-index')) * ITEM_HEIGHT;
+        },
+      });
+      Object.defineProperty(itemPrototype, 'offsetHeight', { configurable: true, get: () => ITEM_HEIGHT });
+      Object.defineProperty(portal, 'clientHeight', { configurable: true, get: () => VISIBLE_HEIGHT });
+      portal.scrollTop = 0;
+
+      const press = async (key: string, times: number) => {
+        for (let i = 0; i < times; i++) {
+          header.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+          await page.waitForChanges();
+        }
+      };
+
+      try {
+        await press('ArrowDown', 3);
+        expect(portal.scrollTop).toBe(0);
+
+        await press('ArrowDown', 2);
+        expect(portal.scrollTop).toBe(5 * ITEM_HEIGHT - VISIBLE_HEIGHT);
+
+        await press('ArrowUp', 4);
+        expect(portal.scrollTop).toBe(0);
+      } finally {
+        delete itemPrototype.offsetTop;
+        delete itemPrototype.offsetHeight;
+      }
     });
   });
 

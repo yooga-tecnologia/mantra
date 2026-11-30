@@ -5,8 +5,8 @@
   * Check [index.scss](./styles/index.scss) to know how to organize component's stylesheets
   **/
 
-@use '../../shared/theme/core/theme' as theme;
-@use '../../shared/theme/core/typography' as typography;
-@use '../../shared/theme/tokens/sizing' as sizing;
+@use '../../../shared/theme/core/theme' as theme;
+@use '../../../shared/theme/core/typography' as typography;
+@use '../../../shared/theme/tokens/sizing' as sizing;
 
 @forward './styles/index.scss';

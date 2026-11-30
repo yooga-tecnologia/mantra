@@ -31,6 +31,10 @@ const preview = {
     },
     docs: {
       // theme: themes.dark, // Removido temporariamente
+      // The decorator below turns string stories into rendered DOM; without this the
+      // code panel would show the hydrated markup instead of the story template.
+      // transform drops the blank lines left by optional attributes in the templates.
+      source: { excludeDecorators: true, transform: (code) => code.replace(/\n[ \t]*(?=\n)/g, '') },
     },
     initialGlobals: {
       // 👇 Set the initial background color

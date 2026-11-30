@@ -34,6 +34,8 @@ const OptionsListTemplate = (props: Partial<OptionsListProps> & { items?: string
     ${props.items ? `items='${props.items}'` : ''}
     ${props.value ? `value="${props.value}"` : ''}
     ${props.fullWidth ? 'full-width' : ''}
+    ${props.searchable ? 'searchable' : ''}
+    ${props.noResultsText ? `no-results-text="${props.noResultsText}"` : ''}
   ></mnt-options-list>`;
 
 export default {
@@ -45,7 +47,9 @@ export default {
       codePanel: true,
       description: {
         component: `
-O componente \`mnt-options-list\` exibe uma lista de opções selecionáveis, funcionando como um \`<select>\` nativo. Permite seleção única e deseleção clicando no item selecionado.
+O componente \`mnt-options-list\` exibe uma lista de opções selecionáveis, funcionando como um \`<select>\` nativo.
+
+Permite seleção única e deseleção clicando no item selecionado.
 
 **Formatos aceitos para \`items\`:**
 - Array de strings: \`'["item1","item2"]'\`
@@ -59,6 +63,10 @@ O componente \`mnt-options-list\` exibe uma lista de opções selecionáveis, fu
 **Comportamento do menu:**
 - O menu se posiciona automaticamente para cima ou para baixo conforme o espaço disponível na viewport
 - Listas com mais de 5 itens exibem scroll interno
+
+**Pesquisa (\`searchable\`):**
+- Com a lista aberta, digitar uma letra ou número filtra as opções (sem diferenciar maiúsculas e acentos)
+- Termo de busca é limpo ao fechar a lista ou ao clicar no botão à direita
         `,
       },
     },
@@ -93,6 +101,16 @@ O componente \`mnt-options-list\` exibe uma lista de opções selecionáveis, fu
       control: 'text',
       description: 'JSON string com os itens da lista. Aceita array de strings, objetos key-value ou objetos `{value, label}`.',
       table: { type: { summary: 'string' } },
+    },
+    searchable: {
+      control: 'boolean',
+      description: 'Habilita a pesquisa: com a lista aberta, digitar letras ou números filtra as opções.',
+      table: { type: { summary: 'boolean' }, defaultValue: { summary: 'false' } },
+    },
+    noResultsText: {
+      control: 'text',
+      description: 'Mensagem exibida quando a pesquisa não encontra nenhuma opção.',
+      table: { type: { summary: 'string' }, defaultValue: { summary: 'Nenhum resultado encontrado' } },
     },
   },
 };
@@ -181,6 +199,21 @@ export const WithScrollableList: Story = {
     placeholder: 'Selecione um estado',
     name: 'state',
     items: LONG_ITEMS,
+  },
+  render: OptionsListTemplate,
+};
+
+/**
+ * Com `searchable`, digitar com a lista aberta filtra as opções.
+ * Experimente digitar "sao" ou "PARA": maiúsculas e acentos são ignorados.
+ */
+export const Searchable: Story = {
+  args: {
+    placeholder: 'Selecione um estado',
+    name: 'state',
+    items: LONG_ITEMS,
+    searchable: true,
+    fullWidth: true,
   },
   render: OptionsListTemplate,
 };

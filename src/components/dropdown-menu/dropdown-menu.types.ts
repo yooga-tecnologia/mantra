@@ -1,15 +1,16 @@
+import { ExtendedIconName } from '../icon/icon.types';
+
 export interface DropdownMenuItem {
   value: string;
   label: string;
-  icon?: string;
+  icon?: ExtendedIconName;
+  color?: 'default' | 'critical';
   disabled?: boolean;
   /** Renders a visual divider before this item */
   separator?: boolean;
 }
 
-export type DropdownMenuRawItem =
-  | string
-  | { value: string; label: string; icon?: string; disabled?: boolean; separator?: boolean };
+export type DropdownMenuRawItem = string | DropdownMenuItem;
 
 export interface DropdownMenuSelectPayload {
   value: string;

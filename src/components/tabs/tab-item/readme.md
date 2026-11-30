@@ -39,7 +39,7 @@
 
 ### Depends on
 
-- [mnt-icon](../icon)
+- [mnt-icon](../../icon)
 
 ### Graph
 ```mermaid

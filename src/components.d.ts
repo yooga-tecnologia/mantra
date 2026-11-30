@@ -26,8 +26,8 @@ import { ProgressBarProps } from "./components/progress-bar/progress-bar.types";
 import { RadioBaseProps } from "./components/radio/radio.types";
 import { StepItem, StepsProps, StepStatus } from "./components/steps/steps.types";
 import { SwitchBaseProps, SwitchChangeEventDetail, SwitchType } from "./components/switch/switch.types";
-import { TabItemProps } from "./components/tab-item/tab-item.types";
-import { TabItem, TabItemGroupProps } from "./components/tab-item-group/tab-item-group.types";
+import { TabItemProps } from "./components/tabs/tab-item/tab-item.types";
+import { TabItem, TabItemGroupProps } from "./components/tabs/tab-item-group/tab-item-group.types";
 import { TagProps, TagRemovedEvent } from "./components/tag/tag.types";
 import { SelectionMode, TagGroupChangeEvent, TagItem } from "./components/tag-selectable-group/tag-selectable-group.types";
 import { TagProps as TagProps1 } from "./components.d";
@@ -54,8 +54,8 @@ export { ProgressBarProps } from "./components/progress-bar/progress-bar.types";
 export { RadioBaseProps } from "./components/radio/radio.types";
 export { StepItem, StepsProps, StepStatus } from "./components/steps/steps.types";
 export { SwitchBaseProps, SwitchChangeEventDetail, SwitchType } from "./components/switch/switch.types";
-export { TabItemProps } from "./components/tab-item/tab-item.types";
-export { TabItem, TabItemGroupProps } from "./components/tab-item-group/tab-item-group.types";
+export { TabItemProps } from "./components/tabs/tab-item/tab-item.types";
+export { TabItem, TabItemGroupProps } from "./components/tabs/tab-item-group/tab-item-group.types";
 export { TagProps, TagRemovedEvent } from "./components/tag/tag.types";
 export { SelectionMode, TagGroupChangeEvent, TagItem } from "./components/tag-selectable-group/tag-selectable-group.types";
 export { TagProps as TagProps1 } from "./components.d";
@@ -461,7 +461,15 @@ export namespace Components {
         "items": string | OptionsListRawItem[];
         "labelText"?: OptionsListProps['labelText'];
         "name"?: OptionsListProps['name'];
+        /**
+          * @default DEFAULT_NO_RESULTS_TEXT
+         */
+        "noResultsText"?: OptionsListProps['noResultsText'];
         "placeholder"?: OptionsListProps['placeholder'];
+        /**
+          * @default false
+         */
+        "searchable"?: boolean;
         "value"?: OptionsListProps['value'];
     }
     interface MntProgressBar {
@@ -555,6 +563,11 @@ export namespace Components {
         "tabId": string;
     }
     interface MntTabItemGroup {
+        /**
+          * Divides the container into equal sections, one per tab, while they fit.
+          * @default false
+         */
+        "fullWidth": TabItemGroupProps['fullWidth'];
         /**
           * @default 'horizontal'
          */
@@ -1575,8 +1588,16 @@ declare namespace LocalJSX {
         "items"?: string | OptionsListRawItem[];
         "labelText"?: OptionsListProps['labelText'];
         "name"?: OptionsListProps['name'];
+        /**
+          * @default DEFAULT_NO_RESULTS_TEXT
+         */
+        "noResultsText"?: OptionsListProps['noResultsText'];
         "onOptionSelect"?: (event: MntOptionsListCustomEvent<OptionsListSelectPayload>) => void;
         "placeholder"?: OptionsListProps['placeholder'];
+        /**
+          * @default false
+         */
+        "searchable"?: boolean;
         "value"?: OptionsListProps['value'];
     }
     interface MntProgressBar {
@@ -1680,6 +1701,11 @@ declare namespace LocalJSX {
         "tabId": string;
     }
     interface MntTabItemGroup {
+        /**
+          * Divides the container into equal sections, one per tab, while they fit.
+          * @default false
+         */
+        "fullWidth"?: TabItemGroupProps['fullWidth'];
         "onTabChange"?: (event: MntTabItemGroupCustomEvent<string>) => void;
         /**
           * @default 'horizontal'
@@ -1931,6 +1957,8 @@ declare namespace LocalJSX {
         "items": string | OptionsListRawItem[];
         "value": OptionsListProps['value'];
         "fullWidth": OptionsListProps['fullWidth'];
+        "searchable": boolean;
+        "noResultsText": OptionsListProps['noResultsText'];
     }
     interface MntProgressBarAttributes {
         "type": ProgressBarProps['type'];
@@ -1974,6 +2002,7 @@ declare namespace LocalJSX {
         "tabs": TabItem[] | string;
         "selectedId": string;
         "orientation": TabItemGroupProps['orientation'];
+        "fullWidth": TabItemGroupProps['fullWidth'];
     }
     interface MntTagAttributes {
         "label": TagProps['label'];

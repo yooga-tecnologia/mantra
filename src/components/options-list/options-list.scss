@@ -21,16 +21,23 @@ $options-list-color-scheme: (
 );
 
 $options-list-item-scheme: (
-  selected-bg: #E1F1FD,
+  selected-bg: #F5F6F6,
   selected-text: #0D547F,
   selected-icon: #0D547F,
-  hover-bg: #F5F6F6,
+  hover-bg: #E1F1FD,
 );
 
 // Helpers
 $color: map.get($options-list-color-scheme, neutral);
 
 // 2. BASE STYLES
+
+@mixin base-text-styles {
+  font-family: primitives.$body-font-family;
+  font-size: 14px;
+  line-height: 1.5;
+  color: map.get($color, text-color);
+}
 
 .#{$component-prefix} {
   display: inline-flex;
@@ -56,9 +63,8 @@ $color: map.get($options-list-color-scheme, neutral);
     margin-bottom: 6px;
 
     label {
-      font-size: 14px;
+      @include base-text-styles;
       font-weight: 500;
-      line-height: 1.5;
       color: #4B5053;
       cursor: default;
     }
@@ -67,6 +73,12 @@ $color: map.get($options-list-color-scheme, neutral);
       color: map.get($color, border-color-on-open);
       margin-left: 2px;
     }
+  }
+
+  &-no-results {
+    @include base-text-styles;
+    padding: 10px 16px;
+    color: map.get($color, placeholder-color);
   }
 
   // 4. HEADER
@@ -145,13 +157,45 @@ $color: map.get($options-list-color-scheme, neutral);
     }
   }
 
+  // 4.1 SEARCH INPUT (searchable, replaces the display text while open)
+
+  &-search-input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: primitives.$body-font-family;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: map.get($color, text-color);
+    cursor: text;
+    user-select: text;
+
+    &::placeholder {
+      color: map.get($color, placeholder-color);
+    }
+  }
+
+  &-clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: map.get($color, border-color-on-open);
+    cursor: pointer;
+  }
+
   // 5. CARET ICON
 
   &-caret {
     flex-shrink: 0;
     color: map.get($color, caret-color);
-    // Icon path points down by default — rotate 180° to point up
-    // (no rotation needed: the icon is already a down-chevron)
 
     &-open {
       transform: rotate(180deg);
@@ -160,7 +204,6 @@ $color: map.get($options-list-color-scheme, neutral);
   }
 
   // 6. DROPDOWN ITEMS CONTAINER
-  // Position (top/bottom/left/width/maxHeight) is set via inline style from JS (fixed positioning)
 
   &-items {
     // Visual styles only — position is handled by JS inline styles.
@@ -171,6 +214,7 @@ $color: map.get($options-list-color-scheme, neutral);
     background-color: map.get($color, background-color);
     border: 1px solid map.get($color, border-color-on-open);
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 4px 0;
 
     // Opens below the trigger — scale from top edge
@@ -227,9 +271,6 @@ $color: map.get($options-list-color-scheme, neutral);
       font-weight: 400;
       color: map.get($color, text-color);
       line-height: 1.5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     &-selected {

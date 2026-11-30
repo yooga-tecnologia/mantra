@@ -1,0 +1,22 @@
+@use "sass:map";
+@use "../../../shared/theme/core/theme" as theme;
+@use "../../../shared/theme/tokens/sizing" as sizing;
+
+$component-prefix: theme.get-prefix('tab-item-group');
+
+$border-radius-medium: map.get(sizing.$border-radius-map, "medium");
+
+.#{$component-prefix} {
+  @include theme.set-box-sizing(border-box);
+}
+
+// The host is the scroll container (not the inner div) so the selected indicator, which overlaps
+// the divider, is not clipped. min-width: 0 lets it shrink inside flex/grid parents.
+mnt-tab-item-group {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}

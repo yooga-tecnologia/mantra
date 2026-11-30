@@ -8,18 +8,57 @@
 $component-prefix: theme.get-prefix('dropdown-menu');
 
 $dropdown-menu-colors: (
-  text-color: #4B5053,
   background-color: transparent,
   border-color-on-open: #E5E7E8,
-  icon-color: #4B5053,
   separator-color: #E5E7E8,
   disabled-text-color: #ABB2B5,
 );
 
-$dropdown-menu-item: (
-  hover-bg: #F5F6F6,
-  focused-bg: #E1F1FD,
+$dropdown-menu-item-colors: (
+  default: (
+    text-color: theme.get-tone-from-palette(700, 'neutral'),
+    hover-bg: theme.get-tone-from-palette(50, 'neutral'),
+    hover-text: theme.get-tone-from-palette(800, 'neutral'),
+    focused-bg: theme.get-tone-from-palette(50, 'primary'),
+    focused-text: theme.get-tone-from-palette(800, 'primary'),
+  ),
+  critical: (
+    text-color: theme.get-tone-from-palette(700, 'critical'),
+    hover-bg: theme.get-tone-from-palette(50, 'neutral'),
+    hover-text: theme.get-tone-from-palette(900, 'critical'),
+    focused-bg: theme.get-tone-from-palette(100, 'neutral'),
+    focused-text: theme.get-tone-from-palette(950, 'critical'),
+  ),
 );
+
+@mixin set-item-colors($color) {
+  // Default state
+  background-color: transparent;
+  color: map.get($dropdown-menu-item-colors, $color, text-color);
+
+  &:hover {
+    background-color: map.get($dropdown-menu-item-colors, $color, hover-bg);
+    color: map.get($dropdown-menu-item-colors, $color, hover-text);
+  }
+
+  &:active,
+  &:focus,
+  &:focus-visible,
+  &:focus-within {
+    background-color: map.get($dropdown-menu-item-colors, $color, focused-bg);
+    color: map.get($dropdown-menu-item-colors, $color, focused-text);
+  }
+
+  &:focus-visible {
+    outline-color: map.get($dropdown-menu-item-colors, $color, text-color);
+  }
+}
+
+@each $color, $values in $dropdown-menu-item-colors {
+  .#{$component-prefix}-item-#{$color} {
+    @include set-item-colors($color);
+  }
+}
 
 // 2. BASE
 
@@ -62,8 +101,11 @@ $dropdown-menu-item: (
     background-color: #FFFFFF;
     border: 1px solid map.get($dropdown-menu-colors, border-color-on-open);
     overflow-y: auto;
-    padding: 4px 0;
-    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 12px;
 
     &-below {
       border-radius: 6px;
@@ -104,14 +146,13 @@ $dropdown-menu-item: (
   &-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
+    gap: 8px;
+    padding: 4px 8px;
     cursor: pointer;
-    transition: background-color 0.15s ease-in-out;
-
-    &:hover {
-      background-color: map.get($dropdown-menu-item, hover-bg);
-    }
+    // A transparent outline lets the focus ring fade in sync with the background.
+    outline: 1px solid transparent;
+    transition: background-color 0.15s ease-in-out, outline-color 0.15s ease-in-out;
+    border-radius: 12px;
 
     &-label {
       flex: 1;
@@ -119,7 +160,6 @@ $dropdown-menu-item: (
       font-size: 14px;
       line-height: 20px;
       font-weight: 500;
-      color: map.get($dropdown-menu-colors, text-color);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -154,25 +194,17 @@ $dropdown-menu-item: (
       }
     }
 
-    &-focused {
-      background-color: map.get($dropdown-menu-item, focused-bg);
-      outline: none;
-    }
-
     &-disabled {
-      cursor: not-allowed;
-      pointer-events: none;
+      &,
+      &:hover,
+      &:active {
+        cursor: not-allowed;
+        background-color: transparent;
+      }
 
+      .#{$component-prefix}-item-icon,
       .#{$component-prefix}-item-label {
         color: map.get($dropdown-menu-colors, disabled-text-color);
-      }
-
-      .#{$component-prefix}-item-icon {
-        color: map.get($dropdown-menu-colors, disabled-text-color);
-      }
-
-      &:hover {
-        background-color: transparent;
       }
     }
   }

@@ -18,6 +18,18 @@ export interface OptionsListProps extends FormFieldBaseProps {
   /** Accepts a JSON string OR a direct array (e.g. Angular property binding). */
   items?: string | OptionsListRawItem[];
   value?: string;
+  /** Enables filtering the options by typing while the list is open. */
+  searchable?: boolean;
+  /** Message shown when the search term matches no option. */
+  noResultsText?: string;
+}
+
+const normalizeSearchText = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export function filterItems(items: OptionsListItem[], term: string): OptionsListItem[] {
+  const normalizedTerm = normalizeSearchText(term.trim());
+  if (!normalizedTerm) return items;
+  return items.filter((item) => normalizeSearchText(item.label).includes(normalizedTerm));
 }
 
 export function normalizeItem(raw: OptionsListRawItem): OptionsListItem {

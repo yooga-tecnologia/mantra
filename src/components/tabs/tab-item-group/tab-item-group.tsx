@@ -1,6 +1,6 @@
-import { Component, Host, Prop, Event, EventEmitter, h, State, Watch } from '@stencil/core';
+import { Component, Element, Host, Prop, Event, EventEmitter, h, State, Watch } from '@stencil/core';
 
-import { setComponentClass } from '../../utils/utils';
+import { classNames, setComponentClass } from '../../../utils/utils';
 import { TabItem } from './tab-item-group.types';
 import { TabItemGroupProps } from './tab-item-group.types';
 
@@ -10,9 +10,17 @@ import { TabItemGroupProps } from './tab-item-group.types';
   shadow: false,
 })
 export class TabItemGroup {
+  @Element() el!: HTMLElement;
+
   @Prop() tabs!: TabItem[] | string;
   @Prop() selectedId?: string;
   @Prop() orientation: TabItemGroupProps['orientation'] = 'horizontal';
+  /** Divides the container into equal sections, one per tab, while they fit. */
+  @Prop() fullWidth: TabItemGroupProps['fullWidth'] = false;
+
+  @State() isScrollable = false;
+
+  private resizeObserver?: ResizeObserver;
 
   private get parsedTabs(): TabItem[] {
     if (typeof this.tabs === 'string') {
@@ -32,6 +40,46 @@ export class TabItemGroup {
 
   componentWillLoad() {
     this.updateSelectedId();
+  }
+
+  componentDidLoad() {
+    if (typeof ResizeObserver === 'undefined') return;
+
+    this.resizeObserver = new ResizeObserver(() => this.updateScrollable());
+    this.observeContainer();
+  }
+
+  componentDidRender() {
+    this.observeContainer();
+  }
+
+  connectedCallback() {
+    this.observeContainer();
+  }
+
+  disconnectedCallback() {
+    this.resizeObserver?.disconnect();
+  }
+
+  private get container(): HTMLElement | null {
+    return this.el.querySelector(`.${this.groupClass}`);
+  }
+
+  private observeContainer() {
+    const container = this.container;
+    if (!this.resizeObserver || !container) return;
+
+    this.resizeObserver.observe(this.el);
+    this.resizeObserver.observe(container);
+  }
+
+  // The offset padding is subtracted so adding it does not keep the group scrollable on its own.
+  private updateScrollable() {
+    const container = this.container;
+    if (!container) return;
+
+    const offset = parseFloat(getComputedStyle(container).paddingLeft) || 0;
+    this.isScrollable = container.offsetWidth - offset > this.el.clientWidth;
   }
 
   @Watch('tabs')
@@ -84,7 +132,11 @@ export class TabItemGroup {
     return (
       <Host>
         <div
-          class={this.groupClass}
+          class={classNames(
+            this.groupClass,
+            this.fullWidth && setComponentClass('tab-item-group', 'full-width'),
+            this.isScrollable && setComponentClass('tab-item-group', 'scrollable'),
+          )}
           part="tab-group"
         >
           {tabs.map((tab: TabItem) => this.renderTabItem(tab))}
