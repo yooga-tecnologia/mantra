@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-25T22:29:02",
+  "timestamp": "2026-11-30T19:31:56",
   "compiler": {
     "name": "@stencil/core",
     "version": "4.42.0",
@@ -5444,6 +5444,42 @@
           "setter": false
         },
         {
+          "name": "noResultsText",
+          "type": "string",
+          "complexType": {
+            "original": "OptionsListProps['noResultsText']",
+            "resolved": "string",
+            "references": {
+              "OptionsListProps": {
+                "location": "import",
+                "path": "./options-list.types",
+                "id": "src/components/options-list/options-list.types.ts::OptionsListProps",
+                "referenceLocation": "OptionsListProps"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "no-results-text",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "DEFAULT_NO_RESULTS_TEXT"
+            }
+          ],
+          "default": "DEFAULT_NO_RESULTS_TEXT",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "placeholder",
           "type": "string",
           "complexType": {
@@ -5466,6 +5502,35 @@
           "values": [
             {
               "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "searchable",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "searchable",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
             }
           ],
           "optional": true,
@@ -5532,7 +5597,7 @@
         {
           "event": "scroll",
           "target": "window",
-          "capture": false,
+          "capture": true,
           "passive": true
         },
         {
@@ -6579,7 +6644,7 @@
       "dependencyGraph": {}
     },
     {
-      "filePath": "src/components/tab-item/tab-item.tsx",
+      "filePath": "src/components/tabs/tab-item/tab-item.tsx",
       "encapsulation": "none",
       "tag": "mnt-tab-item",
       "readme": "# mnt-tab-item\n\n\n",
@@ -6626,7 +6691,7 @@
               "TabItemProps": {
                 "location": "import",
                 "path": "./tab-item.types",
-                "id": "src/components/tab-item/tab-item.types.ts::TabItemProps",
+                "id": "src/components/tabs/tab-item/tab-item.types.ts::TabItemProps",
                 "referenceLocation": "TabItemProps"
               }
             }
@@ -6679,7 +6744,7 @@
               "TabItemProps": {
                 "location": "import",
                 "path": "./tab-item.types",
-                "id": "src/components/tab-item/tab-item.types.ts::TabItemProps",
+                "id": "src/components/tabs/tab-item/tab-item.types.ts::TabItemProps",
                 "referenceLocation": "TabItemProps"
               }
             }
@@ -6806,7 +6871,7 @@
       }
     },
     {
-      "filePath": "src/components/tab-item-group/tab-item-group.tsx",
+      "filePath": "src/components/tabs/tab-item-group/tab-item-group.tsx",
       "encapsulation": "none",
       "tag": "mnt-tab-item-group",
       "readme": "# mnt-tab-item-group\n\n\n",
@@ -6814,6 +6879,42 @@
       "docsTags": [],
       "usage": {},
       "props": [
+        {
+          "name": "fullWidth",
+          "type": "boolean",
+          "complexType": {
+            "original": "TabItemGroupProps['fullWidth']",
+            "resolved": "boolean",
+            "references": {
+              "TabItemGroupProps": {
+                "location": "import",
+                "path": "./tab-item-group.types",
+                "id": "src/components/tabs/tab-item-group/tab-item-group.types.ts::TabItemGroupProps",
+                "referenceLocation": "TabItemGroupProps"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "full-width",
+          "reflectToAttr": false,
+          "docs": "Divides the container into equal sections, one per tab, while they fit.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "orientation",
           "type": "\"horizontal\" | \"vertical\"",
@@ -6824,7 +6925,7 @@
               "TabItemGroupProps": {
                 "location": "import",
                 "path": "./tab-item-group.types",
-                "id": "src/components/tab-item-group/tab-item-group.types.ts::TabItemGroupProps",
+                "id": "src/components/tabs/tab-item-group/tab-item-group.types.ts::TabItemGroupProps",
                 "referenceLocation": "TabItemGroupProps"
               }
             }
@@ -6888,7 +6989,7 @@
               "TabItem": {
                 "location": "import",
                 "path": "./tab-item-group.types",
-                "id": "src/components/tab-item-group/tab-item-group.types.ts::TabItem",
+                "id": "src/components/tabs/tab-item-group/tab-item-group.types.ts::TabItem",
                 "referenceLocation": "TabItem"
               }
             }
@@ -8138,7 +8239,7 @@
       "path": "src/components/date-picker/date-picker.types.ts"
     },
     "src/components/dropdown-menu/dropdown-menu.types.ts::DropdownMenuRawItem": {
-      "declaration": "export type DropdownMenuRawItem =\n  | string\n  | { value: string; label: string; icon?: string; disabled?: boolean; separator?: boolean };",
+      "declaration": "export type DropdownMenuRawItem = string | DropdownMenuItem;",
       "docstring": "",
       "path": "src/components/dropdown-menu/dropdown-menu.types.ts"
     },
@@ -8223,7 +8324,7 @@
       "path": "src/components/message-inline/message-inline.types.ts"
     },
     "src/components/options-list/options-list.types.ts::OptionsListProps": {
-      "declaration": "export interface OptionsListProps extends FormFieldBaseProps {\n  /** Accepts a JSON string OR a direct array (e.g. Angular property binding). */\n  items?: string | OptionsListRawItem[];\n  value?: string;\n}",
+      "declaration": "export interface OptionsListProps extends FormFieldBaseProps {\n  /** Accepts a JSON string OR a direct array (e.g. Angular property binding). */\n  items?: string | OptionsListRawItem[];\n  value?: string;\n  /** Enables filtering the options by typing while the list is open. */\n  searchable?: boolean;\n  /** Message shown when the search term matches no option. */\n  noResultsText?: string;\n}",
       "docstring": "",
       "path": "src/components/options-list/options-list.types.ts"
     },
@@ -8277,20 +8378,20 @@
       "docstring": "",
       "path": "src/components/switch/switch.types.ts"
     },
-    "src/components/tab-item/tab-item.types.ts::TabItemProps": {
+    "src/components/tabs/tab-item/tab-item.types.ts::TabItemProps": {
       "declaration": "export interface TabItemProps {\n  tabId: string;\n  label: string;\n  icon?: string;\n  selected?: boolean;\n  disabled?: boolean;\n  orientation?: TabOrientation;\n}",
       "docstring": "",
-      "path": "src/components/tab-item/tab-item.types.ts"
+      "path": "src/components/tabs/tab-item/tab-item.types.ts"
     },
-    "src/components/tab-item-group/tab-item-group.types.ts::TabItem": {
+    "src/components/tabs/tab-item-group/tab-item-group.types.ts::TabItem": {
       "declaration": "export interface TabItem {\n  id: string;\n  label: string;\n  icon?: string;\n  disabled?: boolean;\n}",
       "docstring": "",
-      "path": "src/components/tab-item-group/tab-item-group.types.ts"
+      "path": "src/components/tabs/tab-item-group/tab-item-group.types.ts"
     },
-    "src/components/tab-item-group/tab-item-group.types.ts::TabItemGroupProps": {
-      "declaration": "export interface TabItemGroupProps {\n  tabs: TabItem[];\n  selectedId?: string;\n  orientation?: TabOrientation;\n}",
+    "src/components/tabs/tab-item-group/tab-item-group.types.ts::TabItemGroupProps": {
+      "declaration": "export interface TabItemGroupProps {\n  tabs: TabItem[];\n  selectedId?: string;\n  orientation?: TabOrientation;\n  fullWidth?: boolean;\n}",
       "docstring": "",
-      "path": "src/components/tab-item-group/tab-item-group.types.ts"
+      "path": "src/components/tabs/tab-item-group/tab-item-group.types.ts"
     },
     "src/components/tag/tag.types.ts::TagProps": {
       "declaration": "export interface TagProps {\n  label: string;\n  tagId?: string;\n  size?: SizeVariants;\n  state?: 'default' | 'selected' | 'disabled';\n  icon?: ExtendedIconName | undefined;\n}",

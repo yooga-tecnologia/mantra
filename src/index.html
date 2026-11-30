@@ -9,10 +9,33 @@
   <script type="module" src="/build/mantra.esm.js"></script>
   <script nomodule src="/build/mantra.js"></script>
   <link rel="stylesheet" href="/build/mantra.css" />
+  <style>
+    .touch-test { padding: 16px; font-family: sans-serif; }
+    .touch-test-spacer { height: 120vh; background: repeating-linear-gradient(#f4f4f4 0 40px, #fff 40px 80px); }
+    .touch-test-log { position: fixed; bottom: 0; left: 0; right: 0; max-height: 30vh; overflow: auto; margin: 0; padding: 8px; background: #222; color: #0f0; font-size: 12px; z-index: 2000; }
+    body.touch-test-no-fix .mnt-options-list-items { overscroll-behavior: auto; }
+
+    .tabs-test { padding: 16px; font-family: sans-serif; }
+    .tabs-test-case { margin: 24px 0; }
+    .tabs-test-case h3 { margin: 0 0 8px; font-size: 14px; }
+    .tabs-test-resizable { resize: horizontal; overflow: hidden; width: 360px; min-width: 200px; max-width: 100%; border: 1px dashed #c4c4c4; padding: 8px 0; }
+    .tabs-test-flex-row { display: flex; gap: 16px; border: 1px dashed #c4c4c4; }
+    .tabs-test-status { position: sticky; top: 0; z-index: 1000; padding: 8px; font-size: 13px; background: #e6f4ea; color: #1e5631; }
+    .tabs-test-status.is-overflowing { background: #fce8e6; color: #8c1d18; }
+  </style>
 </head>
 
 <body>
   <div class="page">
+    <mnt-dropdown-menu
+      label="Menu"
+      items='[
+      {"label": "Item 1", "value": "item1", "icon": "starOutline"},
+      {"label": "Item 2", "value": "item2", "icon": "starOutline"},
+      {"label": "Item disabled", "value": "item3", "disabled": true, "icon": "starOutline"},
+      {"label": "Item 3", "value": "item3", "color": "critical", "separator": true, "icon": "starOutline"}]'
+    ></mnt-dropdown-menu>
+
     <h2>Small</h2>
     <mnt-icon icon="doubleCheck" size="doubleLarge" color="purple"></mnt-icon>
     <mnt-icon icon="drag" size="doubleLarge" color="purple"></mnt-icon>
@@ -37,5 +60,157 @@
 
     <mnt-yooga-orb size="doubleLarge" color="red"></mnt-yooga-orb> -->
   </div>
+
+  <section class="touch-test">
+    <h2>Teste touch · options-list com lista longa</h2>
+    <ol>
+      <li>Abra no DevTools com emulação de dispositivo (toggle device toolbar) ou num celular.</li>
+      <li>Role a página até o campo abaixo e abra a lista.</li>
+      <li>Arraste com o dedo até o fim da lista e continue arrastando.</li>
+      <li>Esperado: a lista continua aberta e o log não mostra "fechou" sem seleção.</li>
+      <li>Com a lista aberta, role a página: a lista acompanha o campo e só fecha quando o campo sai da tela.</li>
+      <li>Pesquisa: com a lista aberta, digite "12" (desktop) ou toque no campo (touch). O botão à direita limpa o termo.</li>
+    </ol>
+    <label>
+      <input type="checkbox" id="touch-test-toggle-fix" />
+      Desativar correção (overscroll-behavior: auto) para reproduzir o bug
+    </label>
+
+    <div class="touch-test-spacer"></div>
+
+    <mnt-options-list
+      id="touch-test-list"
+      label-text="Produto"
+      placeholder="Selecione um produto"
+      full-width="true"
+      searchable
+    ></mnt-options-list>
+
+    <div class="touch-test-spacer"></div>
+  </section>
+
+  <section class="tabs-test">
+    <p class="tabs-test-status" id="tabs-test-status"></p>
+    <h2>Teste visual · tab-item-group responsivo</h2>
+    <ol>
+      <li>Abra com emulação de dispositivo (ex.: 320px e 360px) e também no desktop.</li>
+      <li>Esperado em todos os casos: a faixa no topo fica verde (página sem scroll horizontal).</li>
+      <li>Quando as abas não cabem: elas rolam dentro do grupo, a primeira aba tem recuo de 52px e o divisor acompanha a rolagem.</li>
+      <li>O indicador azul da aba selecionada nunca aparece cortado.</li>
+    </ol>
+
+    <div class="tabs-test-case">
+      <h3>1. Poucas abas (cabem): sem recuo, largura definida pelo label</h3>
+      <mnt-tab-item-group data-tabs="few"></mnt-tab-item-group>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>2. Muitas abas (não cabem): rolagem interna + recuo de 52px</h3>
+      <mnt-tab-item-group data-tabs="many" selected-id="entregues"></mnt-tab-item-group>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>3. full-width com poucas abas: seções iguais</h3>
+      <mnt-tab-item-group data-tabs="few" full-width selected-id="finalizados"></mnt-tab-item-group>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>4. full-width com muitas abas: cai para rolagem + recuo</h3>
+      <mnt-tab-item-group data-tabs="many" full-width></mnt-tab-item-group>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>5. Com ícones</h3>
+      <mnt-tab-item-group data-tabs="icons" full-width></mnt-tab-item-group>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>6. Dentro de um flex row (não pode empurrar o vizinho para fora)</h3>
+      <div class="tabs-test-flex-row">
+        <mnt-tab-item-group data-tabs="many"></mnt-tab-item-group>
+        <span>vizinho</span>
+      </div>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>7. Container redimensionável: arraste o canto inferior direito</h3>
+      <p>Esperado: o recuo de 52px aparece quando as abas deixam de caber e some quando voltam a caber.</p>
+      <div class="tabs-test-resizable">
+        <mnt-tab-item-group data-tabs="many"></mnt-tab-item-group>
+      </div>
+    </div>
+
+    <div class="tabs-test-case">
+      <h3>8. Vertical (não deve mudar)</h3>
+      <mnt-tab-item-group data-tabs="few" orientation="vertical"></mnt-tab-item-group>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const toTabs = (labels) => labels.map((label) => ({ id: label.toLowerCase().replace(/\s/g, '-'), label }));
+      const tabSets = {
+        few: toTabs(['Pedidos', 'Finalizados', 'Cancelados']),
+        many: toTabs(['Pedidos', 'Finalizados', 'Cancelados', 'Agendados', 'Em preparo', 'Entregues', 'Devolvidos', 'Arquivados']),
+        icons: [
+          { id: 'pedidos', label: 'Pedidos', icon: 'starOutline' },
+          { id: 'finalizados', label: 'Finalizados', icon: 'starOutline' },
+          { id: 'cancelados', label: 'Cancelados', icon: 'starOutline' },
+        ],
+      };
+
+      document.querySelectorAll('mnt-tab-item-group[data-tabs]').forEach((group) => {
+        group.tabs = tabSets[group.dataset.tabs];
+      });
+
+      const status = document.getElementById('tabs-test-status');
+      const updateStatus = () => {
+        const pageWidth = document.documentElement.scrollWidth;
+        const viewportWidth = document.documentElement.clientWidth;
+        const isOverflowing = pageWidth > viewportWidth;
+        status.classList.toggle('is-overflowing', isOverflowing);
+        status.textContent = isOverflowing
+          ? `FALHOU: página com ${pageWidth}px numa viewport de ${viewportWidth}px (scroll horizontal)`
+          : `OK: página sem scroll horizontal (${pageWidth}px / ${viewportWidth}px)`;
+      };
+
+      new ResizeObserver(updateStatus).observe(document.body);
+      window.addEventListener('resize', updateStatus);
+    })();
+  </script>
+
+  <pre class="touch-test-log" id="touch-test-log"></pre>
+
+  <script>
+    (function () {
+      const list = document.getElementById('touch-test-list');
+      const logEl = document.getElementById('touch-test-log');
+      const log = (message) => {
+        logEl.textContent = `${new Date().toLocaleTimeString()} · ${message}\n` + logEl.textContent;
+      };
+
+      list.items = Array.from({ length: 40 }, (_, i) => ({ value: `p${i + 1}`, label: `Franquia Sao Joao - Grande vitoria - Reta da penha ${i + 1}` }));
+
+      document.getElementById('touch-test-toggle-fix').addEventListener('change', (e) => {
+        document.body.classList.toggle('touch-test-no-fix', e.target.checked);
+        log(e.target.checked ? 'correção DESATIVADA' : 'correção ativada');
+      });
+
+      let lastSelectAt = 0;
+      list.addEventListener('optionSelect', (e) => {
+        lastSelectAt = Date.now();
+        log(`selecionou: ${e.detail ? e.detail.label : '(nenhum)'}`);
+      });
+
+      customElements.whenDefined('mnt-options-list').then(() => list.componentOnReady()).then(() => {
+        const header = list.querySelector('[role="combobox"]');
+        new MutationObserver(() => {
+          const isOpen = header.getAttribute('aria-expanded') === 'true';
+          const closedBySelection = Date.now() - lastSelectAt < 100;
+          log(isOpen ? 'abriu' : closedBySelection ? 'fechou (seleção)' : 'FECHOU SEM SELEÇÃO (dismiss)');
+        }).observe(header, { attributes: true, attributeFilter: ['aria-expanded'] });
+      });
+    })();
+  </script>
 </body>
 </html>
