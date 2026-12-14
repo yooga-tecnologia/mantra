@@ -1,0 +1,43 @@
+@use '../../core/theme' as theme;
+
+$toast-theme-map: (
+  neutral: (
+    bg-color: theme.get-tone-from-palette(200, 'neutral'),
+    text-color: theme.get-tone-from-palette(800, 'neutral'),
+  ),
+  primary: (
+    bg-color: theme.get-tone-from-palette(200, 'primary'),
+    text-color: theme.get-tone-from-palette(800, 'primary'),
+  ),
+  critical: (
+    bg-color: theme.get-tone-from-palette(200, 'critical'),
+    text-color: theme.get-tone-from-palette(800, 'critical'),
+  ),
+  success: (
+    bg-color: theme.get-tone-from-palette(200, 'success'),
+    text-color: theme.get-tone-from-palette(800, 'success'),
+  ),
+  warning: (
+    bg-color: theme.get-tone-from-palette(200, 'warning'),
+    text-color: theme.get-tone-from-palette(800, 'warning'),
+  ),
+);
+
+$toast-elevation-map: (
+  none: none,
+  low: (
+    0 0 1px 0 rgba(0, 0, 0, 0.025),
+    0 2px 4px 0 rgba(0, 0, 0, 0.025),
+  ),
+  medium: (
+    0 0 2px 0 rgba(0, 0, 0, 0.025),
+    0 2px 6px 0 rgba(0, 0, 0, 0.025),
+    0 4px 8px 0 rgba(0, 0, 0, 0.025),
+  ),
+  high: (
+    0 0 4px 0 rgba(0, 0, 0, 0.025),
+    0 2px 8px 0 rgba(0, 0, 0, 0.025),
+    0 4px 12px 0 rgba(0, 0, 0, 0.025),
+    0 6px 16px 0 rgba(0, 0, 0, 0.025),
+  ),
+);

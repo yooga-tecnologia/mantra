@@ -15,7 +15,7 @@ export class Badge {
   @Prop() tone?: BadgeBaseProps['tone'] = 'default';
 
   // Structure
-  @Prop() label: BadgeBaseProps['label'];
+  @Prop() label!: BadgeBaseProps['label'];
   @Prop() icon?: BadgeBaseProps['icon'];
 
   private badgeElement!: HTMLElement;

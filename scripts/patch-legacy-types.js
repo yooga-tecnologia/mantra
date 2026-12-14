@@ -51,6 +51,7 @@ walkDtsFiles(TYPES_DIR, (file) => {
   }
 
   content = stripInlineTypeImports(content);
+  content = rewriteStarTypeExports(content);
 
   if (content !== original) {
     fs.writeFileSync(file, content, 'utf8');
@@ -63,6 +64,8 @@ if (totalPatched > 0) {
 } else {
   console.log('[patch-legacy-types] Nothing to patch, skipping.');
 }
+
+writePublicEntries();
 
 function walkDtsFiles(dir, callback) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -82,6 +85,43 @@ function patchRuntimeOnly(content) {
     // e.g. [key: `aria${string}`], [key: `aria-${string}`], [key: `prop:${string}`].
     // These are valid TS 4.4+ syntax but cause TS1023 in older compilers.
     .replace(/^\s*\[key:\s*`[^`]*\$\{string\}[^`]*`\][^\n]*\r?\n/gm, '');
+}
+
+function rewriteStarTypeExports(content) {
+  return content.replace(/export\s+type\s+\*\s+from\s+['"](\.[^'"]+)\.d\.ts['"]/g, "export * from '$1'");
+}
+
+function writePublicEntries() {
+  const distDir = path.join(__dirname, '..', 'dist');
+
+  if (!fs.existsSync(distDir)) {
+    return;
+  }
+
+  fs.writeFileSync(
+    path.join(distDir, 'public.esm.js'),
+    "export { setNonce } from './mantra/mantra.esm.js';\nexport { format, toast } from './index.js';\n",
+  );
+
+  fs.writeFileSync(
+    path.join(distDir, 'public.cjs.js'),
+    "'use strict';\nconst mantra = require('./cjs/mantra.cjs.js');\nconst api = require('./index.cjs.js');\nmodule.exports = Object.assign({}, mantra, api);\n",
+  );
+
+  // Angular resolve o entry "." para o bundle lazy, que só exporta setNonce.
+  appendExport(path.join(distDir, 'mantra', 'mantra.esm.js'), "\nexport { format, toast } from '../esm/index.js';\n");
+  appendExport(path.join(distDir, 'cjs', 'mantra.cjs.js'), "\nObject.assign(module.exports, require('./index.cjs.js'));\n");
+}
+
+function appendExport(file, snippet) {
+  if (!fs.existsSync(file)) {
+    return;
+  }
+
+  const content = fs.readFileSync(file, 'utf8');
+  if (!content.includes(snippet.trim())) {
+    fs.appendFileSync(file, snippet);
+  }
 }
 
 function stripInlineTypeImports(content) {

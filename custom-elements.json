@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-14T15:02:20",
+  "timestamp": "2026-12-14T20:20:25",
   "compiler": {
     "name": "@stencil/core",
     "version": "4.42.0",
@@ -132,7 +132,7 @@
             }
           ],
           "optional": false,
-          "required": false,
+          "required": true,
           "getter": false,
           "setter": false
         },
@@ -1093,7 +1093,8 @@
       ],
       "states": [],
       "dependents": [
-        "mnt-dropdown-menu"
+        "mnt-dropdown-menu",
+        "mnt-toast"
       ],
       "dependencies": [
         "mnt-icon"
@@ -1103,6 +1104,9 @@
           "mnt-icon"
         ],
         "mnt-dropdown-menu": [
+          "mnt-button"
+        ],
+        "mnt-toast": [
           "mnt-button"
         ]
       }
@@ -1384,7 +1388,8 @@
       "states": [],
       "dependents": [
         "mnt-date-picker",
-        "mnt-field-number"
+        "mnt-field-number",
+        "mnt-toast"
       ],
       "dependencies": [
         "mnt-icon"
@@ -1397,6 +1402,9 @@
           "mnt-button-icon"
         ],
         "mnt-field-number": [
+          "mnt-button-icon"
+        ],
+        "mnt-toast": [
           "mnt-button-icon"
         ]
       }
@@ -4262,7 +4270,8 @@
         "mnt-tab-item",
         "mnt-tag",
         "mnt-tag-removable",
-        "mnt-tag-selectable"
+        "mnt-tag-selectable",
+        "mnt-toast"
       ],
       "dependencies": [],
       "dependencyGraph": {
@@ -4312,6 +4321,9 @@
           "mnt-icon"
         ],
         "mnt-tag-selectable": [
+          "mnt-icon"
+        ],
+        "mnt-toast": [
           "mnt-icon"
         ]
       }
@@ -7283,7 +7295,7 @@
             }
           ],
           "optional": false,
-          "required": false,
+          "required": true,
           "getter": false,
           "setter": false
         },
@@ -7869,6 +7881,857 @@
       }
     },
     {
+      "filePath": "src/components/toast/toast.tsx",
+      "encapsulation": "none",
+      "tag": "mnt-toast",
+      "readme": "# mnt-toast-container\n\n\n",
+      "docs": "",
+      "docsTags": [],
+      "usage": {},
+      "props": [
+        {
+          "name": "actions",
+          "type": "ToastAction[]",
+          "complexType": {
+            "original": "ToastAction[]",
+            "resolved": "ToastAction[]",
+            "references": {
+              "ToastAction": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastAction",
+                "referenceLocation": "ToastAction"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "ToastAction[]"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "description",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "dismiss",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "dismiss",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "duration",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "TOAST_DEFAULT_DURATION"
+            }
+          ],
+          "default": "TOAST_DEFAULT_DURATION",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "elevation",
+          "type": "\"high\" | \"low\" | \"medium\" | \"none\"",
+          "complexType": {
+            "original": "ToastElevation",
+            "resolved": "\"high\" | \"low\" | \"medium\" | \"none\"",
+            "references": {
+              "ToastElevation": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastElevation",
+                "referenceLocation": "ToastElevation"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "elevation",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'medium'"
+            }
+          ],
+          "default": "'medium'",
+          "values": [
+            {
+              "value": "high",
+              "type": "string"
+            },
+            {
+              "value": "low",
+              "type": "string"
+            },
+            {
+              "value": "medium",
+              "type": "string"
+            },
+            {
+              "value": "none",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "complexType": {
+            "original": "ExtendedIconName | ''",
+            "resolved": "string",
+            "references": {
+              "ExtendedIconName": {
+                "location": "import",
+                "path": "../icon/icon.types",
+                "id": "src/components/icon/icon.types.ts::ExtendedIconName",
+                "referenceLocation": "ExtendedIconName"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "icon",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "linkHref",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "link-href",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "linkText",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "link-text",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": true,
+          "attr": "open",
+          "reflectToAttr": true,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "progress",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "progress",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "structure",
+          "type": "\"default\" | \"expanded\"",
+          "complexType": {
+            "original": "ToastStructure",
+            "resolved": "\"default\" | \"expanded\"",
+            "references": {
+              "ToastStructure": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastStructure",
+                "referenceLocation": "ToastStructure"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "structure",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'default'"
+            }
+          ],
+          "default": "'default'",
+          "values": [
+            {
+              "value": "default",
+              "type": "string"
+            },
+            {
+              "value": "expanded",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "toastId",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "toast-id",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "variant",
+          "type": "\"critical\" | \"neutral\" | \"primary\" | \"success\" | \"warning\"",
+          "complexType": {
+            "original": "ToastVariant",
+            "resolved": "\"critical\" | \"neutral\" | \"primary\" | \"success\" | \"warning\"",
+            "references": {
+              "ToastVariant": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastVariant",
+                "referenceLocation": "ToastVariant"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "variant",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'primary'"
+            }
+          ],
+          "default": "'primary'",
+          "values": [
+            {
+              "value": "critical",
+              "type": "string"
+            },
+            {
+              "value": "neutral",
+              "type": "string"
+            },
+            {
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "value": "warning",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "hide",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "hide() => Promise<void>",
+          "parameters": [],
+          "docs": "",
+          "docsTags": []
+        },
+        {
+          "name": "show",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "show() => Promise<void>",
+          "parameters": [],
+          "docs": "",
+          "docsTags": []
+        }
+      ],
+      "events": [
+        {
+          "event": "toastAction",
+          "detail": "{ label: string; index: number; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ label: string; index: number }",
+            "resolved": "{ label: string; index: number; }",
+            "references": {}
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "",
+          "docsTags": []
+        },
+        {
+          "event": "toastHide",
+          "detail": "ToastHideDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "ToastHideDetail",
+            "resolved": "ToastHideDetail",
+            "references": {
+              "ToastHideDetail": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastHideDetail",
+                "referenceLocation": "ToastHideDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "",
+          "docsTags": []
+        },
+        {
+          "event": "toastLinkClick",
+          "detail": "MouseEvent",
+          "bubbles": true,
+          "complexType": {
+            "original": "MouseEvent",
+            "resolved": "MouseEvent",
+            "references": {
+              "MouseEvent": {
+                "location": "global",
+                "id": "global::MouseEvent"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "",
+          "docsTags": []
+        },
+        {
+          "event": "toastShow",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [],
+      "states": [],
+      "dependents": [
+        "mnt-toast-container"
+      ],
+      "dependencies": [
+        "mnt-button",
+        "mnt-icon",
+        "mnt-button-icon"
+      ],
+      "dependencyGraph": {
+        "mnt-toast": [
+          "mnt-button",
+          "mnt-icon",
+          "mnt-button-icon"
+        ],
+        "mnt-button": [
+          "mnt-icon"
+        ],
+        "mnt-button-icon": [
+          "mnt-icon"
+        ],
+        "mnt-toast-container": [
+          "mnt-toast"
+        ]
+      }
+    },
+    {
+      "filePath": "src/components/toast/toast-container.tsx",
+      "encapsulation": "none",
+      "tag": "mnt-toast-container",
+      "readme": "# mnt-toast-container\n\n\n",
+      "docs": "",
+      "docsTags": [],
+      "usage": {},
+      "props": [
+        {
+          "name": "limit",
+          "type": "number",
+          "complexType": {
+            "original": "number",
+            "resolved": "number",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "limit",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "TOAST_DEFAULT_LIMIT"
+            }
+          ],
+          "default": "TOAST_DEFAULT_LIMIT",
+          "values": [
+            {
+              "type": "number"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "position",
+          "type": "\"bottom-center\" | \"bottom-left\" | \"bottom-right\" | \"top-center\" | \"top-left\" | \"top-right\"",
+          "complexType": {
+            "original": "ToastPosition",
+            "resolved": "\"bottom-center\" | \"bottom-left\" | \"bottom-right\" | \"top-center\" | \"top-left\" | \"top-right\"",
+            "references": {
+              "ToastPosition": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastPosition",
+                "referenceLocation": "ToastPosition"
+              }
+            }
+          },
+          "mutable": true,
+          "attr": "position",
+          "reflectToAttr": true,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "TOAST_DEFAULT_POSITION"
+            }
+          ],
+          "default": "TOAST_DEFAULT_POSITION",
+          "values": [
+            {
+              "value": "bottom-center",
+              "type": "string"
+            },
+            {
+              "value": "bottom-left",
+              "type": "string"
+            },
+            {
+              "value": "bottom-right",
+              "type": "string"
+            },
+            {
+              "value": "top-center",
+              "type": "string"
+            },
+            {
+              "value": "top-left",
+              "type": "string"
+            },
+            {
+              "value": "top-right",
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "stacked",
+          "reflectToAttr": false,
+          "docs": "",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "true"
+            }
+          ],
+          "default": "true",
+          "values": [
+            {
+              "type": "boolean"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [
+        {
+          "name": "dismiss",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(id?: string) => Promise<void>",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "dismiss(id?: string) => Promise<void>",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "docs": ""
+            }
+          ],
+          "docs": "",
+          "docsTags": []
+        },
+        {
+          "name": "dismissAll",
+          "returns": {
+            "type": "Promise<void>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "() => Promise<void>",
+            "parameters": [],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              }
+            },
+            "return": "Promise<void>"
+          },
+          "signature": "dismissAll() => Promise<void>",
+          "parameters": [],
+          "docs": "",
+          "docsTags": []
+        },
+        {
+          "name": "show",
+          "returns": {
+            "type": "Promise<string>",
+            "docs": ""
+          },
+          "complexType": {
+            "signature": "(options: ToastOptions) => Promise<string>",
+            "parameters": [
+              {
+                "name": "options",
+                "type": "ToastOptions",
+                "docs": ""
+              }
+            ],
+            "references": {
+              "Promise": {
+                "location": "global",
+                "id": "global::Promise"
+              },
+              "ToastOptions": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastOptions",
+                "referenceLocation": "ToastOptions"
+              },
+              "ToastItem": {
+                "location": "import",
+                "path": "./toast.types",
+                "id": "src/components/toast/toast.types.ts::ToastItem",
+                "referenceLocation": "ToastItem"
+              }
+            },
+            "return": "Promise<string>"
+          },
+          "signature": "show(options: ToastOptions) => Promise<string>",
+          "parameters": [
+            {
+              "name": "options",
+              "type": "ToastOptions",
+              "docs": ""
+            }
+          ],
+          "docs": "",
+          "docsTags": []
+        }
+      ],
+      "events": [],
+      "listeners": [
+        {
+          "event": "toastHide",
+          "capture": false,
+          "passive": false
+        }
+      ],
+      "styles": [],
+      "slots": [],
+      "parts": [],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "mnt-toast"
+      ],
+      "dependencyGraph": {
+        "mnt-toast-container": [
+          "mnt-toast"
+        ],
+        "mnt-toast": [
+          "mnt-button",
+          "mnt-icon",
+          "mnt-button-icon"
+        ],
+        "mnt-button": [
+          "mnt-icon"
+        ],
+        "mnt-button-icon": [
+          "mnt-icon"
+        ]
+      }
+    },
+    {
       "filePath": "src/components/tooltip/tooltip.tsx",
       "encapsulation": "none",
       "tag": "mnt-tooltip",
@@ -8422,6 +9285,46 @@
       "declaration": "export interface TagGroupChangeEvent {\n  selectedId?: string;\n  selectedIds?: string[];\n}",
       "docstring": "",
       "path": "src/components/tag-selectable-group/tag-selectable-group.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastPosition": {
+      "declaration": "\"top-center\" | \"top-left\" | \"top-right\" | \"bottom-center\" | \"bottom-left\" | \"bottom-right\"",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastOptions": {
+      "declaration": "export interface ToastOptions {\n  id?: string;\n  label: string;\n  description?: string;\n  structure?: ToastStructure;\n  variant?: ToastVariant;\n  elevation?: ToastElevation;\n  icon?: ExtendedIconName | '';\n  dismiss?: boolean;\n  duration?: number;\n  progress?: boolean;\n  linkText?: string;\n  linkHref?: string;\n  actions?: ToastAction[];\n  position?: ToastPosition;\n}",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastItem": {
+      "declaration": "export interface ToastItem extends ToastOptions {\n  id: string;\n}",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastStructure": {
+      "declaration": "\"default\" | \"expanded\"",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastVariant": {
+      "declaration": "\"success\" | \"primary\" | \"neutral\" | \"warning\" | \"critical\"",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastElevation": {
+      "declaration": "\"none\" | \"low\" | \"high\" | \"medium\"",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastAction": {
+      "declaration": "export interface ToastAction {\n  label: string;\n  onClick?: () => void;\n}",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
+    },
+    "src/components/toast/toast.types.ts::ToastHideDetail": {
+      "declaration": "export interface ToastHideDetail {\n  id?: string;\n  reason: 'dismiss' | 'timeout' | 'action' | 'programmatic';\n}",
+      "docstring": "",
+      "path": "src/components/toast/toast.types.ts"
     },
     "src/components/tooltip/tooltip.types.ts::TooltipProps": {
       "declaration": "{\n  text: string;\n  position?: TooltipPosition;\n}",

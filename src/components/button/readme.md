@@ -36,6 +36,7 @@
 
  - [mnt-date-picker](../date-picker)
  - [mnt-field-number](../field-number)
+ - [mnt-toast](../toast)
 
 ### Depends on
 
@@ -47,6 +48,7 @@ graph TD;
   mnt-button-icon --> mnt-icon
   mnt-date-picker --> mnt-button-icon
   mnt-field-number --> mnt-button-icon
+  mnt-toast --> mnt-button-icon
   style mnt-button-icon fill:#f9f,stroke:#333,stroke-width:4px
 ```
 

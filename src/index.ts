@@ -9,4 +9,6 @@
  */
 
 export { format } from './utils/utils';
-export type * from './components.d.ts';
+export { toast } from './components/toast/toast.service';
+export type { ToastAction, ToastOptions, ToastOptionsInput, ToastPosition, ToastVariant } from './components/toast/toast.types';
+export * from './components';

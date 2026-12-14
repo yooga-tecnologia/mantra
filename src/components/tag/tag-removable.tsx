@@ -11,7 +11,7 @@ const LIB_PREFIX = getLibPrefix();
   shadow: false,
 })
 export class TagRemovable {
-  @Prop() label: TagProps['label'];
+  @Prop() label!: TagProps['label'];
   @Prop() size?: TagProps['size'] = 'medium';
   @Prop() icon?: TagProps['icon'];
   @Prop() tagId?: string;

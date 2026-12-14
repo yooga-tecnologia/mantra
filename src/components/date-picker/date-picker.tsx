@@ -9,8 +9,8 @@ import { COMPONENT_PREFIX, DateSelectedEventDetail, DatePickerMode, DateRange, M
   formAssociated: true,
 })
 export class DatePicker {
-  @Element() el: HTMLElement;
-  @AttachInternals() internals: ElementInternals;
+  @Element() el!: HTMLElement;
+  @AttachInternals() internals!: ElementInternals;
 
   // Props
   @Prop({ mutable: true, reflect: true }) mode?: DatePickerMode = 'single';
@@ -27,15 +27,15 @@ export class DatePicker {
   @Prop() disablePastDates?: boolean = false;
 
   // State
-  @State() private currentMonth: MonthYear;
+  @State() private currentMonth!: MonthYear;
   @State() private internalSelectedDate: Date | null = null;
   @State() private internalSelectedRange: DateRange = { start: null, end: null };
   @State() private hoverDate: Date | null = null;
 
   // Events
-  @Event({ eventName: 'datePickerSelected' }) datePickerSelected: EventEmitter<DateSelectedEventDetail>;
-  @Event({ eventName: 'datePickerCancel' }) datePickerCancel: EventEmitter<void>;
-  @Event({ eventName: 'datePickerMonthChange' }) datePickerMonthChange: EventEmitter<MonthYear>;
+  @Event({ eventName: 'datePickerSelected' }) datePickerSelected!: EventEmitter<DateSelectedEventDetail>;
+  @Event({ eventName: 'datePickerCancel' }) datePickerCancel!: EventEmitter<void>;
+  @Event({ eventName: 'datePickerMonthChange' }) datePickerMonthChange!: EventEmitter<MonthYear>;
 
   private today: Date = new Date();
 
