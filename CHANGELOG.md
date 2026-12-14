@@ -5,6 +5,13 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 Este projeto segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e [Semantic Versioning](https://semver.org/lang/pt-BR/).
 eção de event handlers
 
+## [2.11.21] - 2026-12-14
+
+### 🚀 Adicionado
+
+- **IconLarge**:
+  - Novas variantes: `restore`, `tax`, `deliveryReport`, `files`, `replicate`, and `notes`
+
 ## [2.11.20] - 2026-12-02
 
 ### 🚀 Adicionado
