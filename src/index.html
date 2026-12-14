@@ -4,219 +4,488 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
-  <title>Mantra - Sandbox · Editar Cupom</title>
+  <title>Mantra - Sandbox · Toast</title>
 
   <script type="module" src="/build/mantra.esm.js"></script>
   <script nomodule src="/build/mantra.js"></script>
   <link rel="stylesheet" href="/build/mantra.css" />
   <style>
-    .touch-test { padding: 16px; font-family: sans-serif; }
-    .touch-test-spacer { height: 120vh; background: repeating-linear-gradient(#f4f4f4 0 40px, #fff 40px 80px); }
-    .touch-test-log { position: fixed; bottom: 0; left: 0; right: 0; max-height: 30vh; overflow: auto; margin: 0; padding: 8px; background: #222; color: #0f0; font-size: 12px; z-index: 2000; }
-    body.touch-test-no-fix .mnt-options-list-items { overscroll-behavior: auto; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f6f7f8;
+      color: #1f2328;
+    }
+/* 
+    .toast-sandbox {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 120px;
+    }
 
-    .tabs-test { padding: 16px; font-family: sans-serif; }
-    .tabs-test-case { margin: 24px 0; }
-    .tabs-test-case h3 { margin: 0 0 8px; font-size: 14px; }
-    .tabs-test-resizable { resize: horizontal; overflow: hidden; width: 360px; min-width: 200px; max-width: 100%; border: 1px dashed #c4c4c4; padding: 8px 0; }
-    .tabs-test-flex-row { display: flex; gap: 16px; border: 1px dashed #c4c4c4; }
-    .tabs-test-status { position: sticky; top: 0; z-index: 1000; padding: 8px; font-size: 13px; background: #e6f4ea; color: #1e5631; }
-    .tabs-test-status.is-overflowing { background: #fce8e6; color: #8c1d18; }
+    .toast-sandbox h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .toast-sandbox h2 {
+      margin: 32px 0 8px;
+      font-size: 18px;
+    }
+
+    .toast-sandbox h3 {
+      margin: 20px 0 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .toast-sandbox p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: #4b5563;
+    }
+
+    .toast-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .toast-gallery-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .toast-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .toast-log {
+      margin: 24px 0 0;
+      max-height: 180px;
+      overflow: auto;
+      padding: 8px 12px;
+      background: #111827;
+      color: #86efac;
+      font-size: 12px;
+      border-radius: 8px;
+    } */
   </style>
 </head>
 
 <body>
-  <div class="page">
-    <h2>Icon Large</h2>
-    <mnt-icon-large icon="totem" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="packageGroup" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="clipboards" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="restore" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="tax" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="deliveryReport" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="files" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="replicate" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="notes" size="doubleLarge" color="red"></mnt-icon-large>
+  <main class="toast-sandbox">
+    <h1>Toast</h1>
+    <p>Exemplos estáticos no DOM, sem trigger, para validar a estilização dos elementos internos. Duração 0 mantém o toast visível.</p>
 
-    <h2>Small</h2>
-    <mnt-icon icon="copy" size="doubleLarge" color="purple"></mnt-icon>
-    <mnt-icon icon="copySimple" size="doubleLarge" color="purple"></mnt-icon>
-    <mnt-icon icon="paste" size="doubleLarge" color="purple"></mnt-icon>
-    <mnt-icon icon="barCode" size="doubleLarge" color="purple"></mnt-icon>
-
-    <mnt-icon icon="doubleCheck" size="doubleLarge" color="purple"></mnt-icon>
-    <mnt-icon icon="drag" size="doubleLarge" color="purple"></mnt-icon>
-    <mnt-icon icon="hyperlink" size="doubleLarge" color="yellow"></mnt-icon>
-    <mnt-icon icon="link" size="doubleLarge" color="red"></mnt-icon>
-    <mnt-icon icon="linkBreak" size="doubleLarge" color="green"></mnt-icon>
-    <mnt-icon icon="linkSimple" size="doubleLarge" color="blue"></mnt-icon>
-    <mnt-icon icon="linkSimpleBreak" size="doubleLarge" color="green"></mnt-icon>
-    <mnt-icon icon="image" size="doubleLarge" color="green"></mnt-icon>
-    <mnt-icon icon="imageFilled" size="doubleLarge" color="green"></mnt-icon>
-    <mnt-icon icon="imageSquare" size="doubleLarge" color="green"></mnt-icon>
-
-    <!-- <h2>Large</h2>
-    <mnt-icon-large icon="box" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="fastFood" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="gear" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="menuSimple" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="menuRestaurant" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="menuDelivery" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="menuQrCode" size="doubleLarge" color="red"></mnt-icon-large>
-    <mnt-icon-large icon="deviceQrCode" size="doubleLarge" color="red"></mnt-icon-large>
-
-    <mnt-yooga-orb size="doubleLarge" color="red"></mnt-yooga-orb> -->
-  </div>
-
-  <section class="touch-test">
-    <h2>Teste touch · options-list com lista longa</h2>
-    <ol>
-      <li>Abra no DevTools com emulação de dispositivo (toggle device toolbar) ou num celular.</li>
-      <li>Role a página até o campo abaixo e abra a lista.</li>
-      <li>Arraste com o dedo até o fim da lista e continue arrastando.</li>
-      <li>Esperado: a lista continua aberta e o log não mostra "fechou" sem seleção.</li>
-      <li>Com a lista aberta, role a página: a lista acompanha o campo e só fecha quando o campo sai da tela.</li>
-      <li>Pesquisa: com a lista aberta, digite "12" (desktop) ou toque no campo (touch). O botão à direita limpa o termo.</li>
-    </ol>
-    <label>
-      <input type="checkbox" id="touch-test-toggle-fix" />
-      Desativar correção (overscroll-behavior: auto) para reproduzir o bug
-    </label>
-
-    <div class="touch-test-spacer"></div>
-
-    <mnt-options-list
-      id="touch-test-list"
-      label-text="Produto"
-      placeholder="Selecione um produto"
-      full-width="true"
-      searchable
-    ></mnt-options-list>
-
-    <div class="touch-test-spacer"></div>
-  </section>
-
-  <section class="tabs-test">
-    <p class="tabs-test-status" id="tabs-test-status"></p>
-    <h2>Teste visual · tab-item-group responsivo</h2>
-    <ol>
-      <li>Abra com emulação de dispositivo (ex.: 320px e 360px) e também no desktop.</li>
-      <li>Esperado em todos os casos: a faixa no topo fica verde (página sem scroll horizontal).</li>
-      <li>Quando as abas não cabem: elas rolam dentro do grupo, a primeira aba tem recuo de 52px e o divisor acompanha a rolagem.</li>
-      <li>O indicador azul da aba selecionada nunca aparece cortado.</li>
-    </ol>
-
-    <div class="tabs-test-case">
-      <h3>1. Poucas abas (cabem): sem recuo, largura definida pelo label</h3>
-      <mnt-tab-item-group data-tabs="few"></mnt-tab-item-group>
+    <h2>Estáticos · variantes</h2>
+    <div class="toast-gallery">
+      <mnt-toast label="Neutral" variant="neutral" duration="0"></mnt-toast>
+      <mnt-toast label="Primary" variant="primary" duration="0"></mnt-toast>
+      <mnt-toast label="Critical" variant="critical" duration="0"></mnt-toast>
+      <mnt-toast label="Success" variant="success" duration="0"></mnt-toast>
+      <mnt-toast label="Warning" variant="warning" duration="0"></mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>2. Muitas abas (não cabem): rolagem interna + recuo de 52px</h3>
-      <mnt-tab-item-group data-tabs="many" selected-id="entregues"></mnt-tab-item-group>
+    <h3>Variantes com link</h3>
+    <div class="toast-gallery">
+      <mnt-toast label="Neutral" link-text="Link" variant="neutral" duration="0"></mnt-toast>
+      <mnt-toast label="Primary" link-text="Link" variant="primary" duration="0"></mnt-toast>
+      <mnt-toast label="Critical" link-text="Link" variant="critical" duration="0"></mnt-toast>
+      <mnt-toast label="Success" link-text="Link" variant="success" duration="0"></mnt-toast>
+      <mnt-toast label="Warning" link-text="Link" variant="warning" duration="0"></mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>3. full-width com poucas abas: seções iguais</h3>
-      <mnt-tab-item-group data-tabs="few" full-width selected-id="finalizados"></mnt-tab-item-group>
+    <h3>Link com href</h3>
+    <div class="toast-gallery">
+      <mnt-toast label="Documentação" link-text="Abrir" link-href="#toast-docs" variant="primary" duration="0"></mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>4. full-width com muitas abas: cai para rolagem + recuo</h3>
-      <mnt-tab-item-group data-tabs="many" full-width></mnt-tab-item-group>
+    <h2>Estáticos · ícone, dismiss e slot</h2>
+    <div class="toast-gallery">
+      <mnt-toast label="Ícone customizado" icon="check" variant="primary" duration="0"></mnt-toast>
+      <mnt-toast label="Sem ícone" icon="" variant="primary" duration="0"></mnt-toast>
+      <mnt-toast label="Sem dismiss" dismiss="false" variant="success" duration="0"></mnt-toast>
+      <mnt-toast label="Sem ícone e sem dismiss" icon="" dismiss="false" variant="neutral" duration="0"></mnt-toast>
+      <mnt-toast duration="0">Label via slot</mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>5. Com ícones</h3>
-      <mnt-tab-item-group data-tabs="icons" full-width></mnt-tab-item-group>
+    <h2>Estáticos · elevação</h2>
+    <div class="toast-gallery-row">
+      <mnt-toast label="Elevation none" elevation="none" duration="0"></mnt-toast>
+      <mnt-toast label="Elevation low" elevation="low" duration="0"></mnt-toast>
+      <mnt-toast label="Elevation medium" elevation="medium" duration="0"></mnt-toast>
+      <mnt-toast label="Elevation high" elevation="high" duration="0"></mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>6. Dentro de um flex row (não pode empurrar o vizinho para fora)</h3>
-      <div class="tabs-test-flex-row">
-        <mnt-tab-item-group data-tabs="many"></mnt-tab-item-group>
-        <span>vizinho</span>
-      </div>
+    <h2>Estáticos · expanded</h2>
+    <div class="toast-gallery">
+      <mnt-toast
+        label="Title"
+        link-text="Link"
+        structure="expanded"
+        description="Lorem Ipsum."
+        duration="0"
+      ></mnt-toast>
+      <mnt-toast
+        label="Title"
+        link-text="Link"
+        structure="expanded"
+        description="Lorem Ipsum."
+        duration="0"
+      >
+        <mnt-button slot="actions" label="Label" variant="regular" color="neutral"></mnt-button>
+        <mnt-button slot="actions" label="Label" variant="regular" color="neutral"></mnt-button>
+      </mnt-toast>
+      <mnt-toast label="Title" link-text="Link" structure="expanded" duration="0">
+        <mnt-button slot="actions" label="Label" variant="regular" color="neutral"></mnt-button>
+        <mnt-button slot="actions" label="Label" variant="regular" color="neutral"></mnt-button>
+      </mnt-toast>
+      <mnt-toast
+        id="toast-static-actions"
+        label="Ações via propriedade"
+        structure="expanded"
+        description="Botões definidos em actions."
+        duration="0"
+      ></mnt-toast>
+      <mnt-toast
+        label="Success expanded"
+        variant="success"
+        structure="expanded"
+        description="A alteração foi aplicada."
+        duration="0"
+      >
+        <mnt-button slot="actions" label="Desfazer" variant="regular" color="neutral"></mnt-button>
+        <mnt-button slot="actions" label="Fechar" variant="regular" color="neutral"></mnt-button>
+      </mnt-toast>
+      <mnt-toast
+        label="Critical expanded"
+        variant="critical"
+        structure="expanded"
+        description="Não foi possível salvar o cupom."
+        duration="0"
+      ></mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>7. Container redimensionável: arraste o canto inferior direito</h3>
-      <p>Esperado: o recuo de 52px aparece quando as abas deixam de caber e some quando voltam a caber.</p>
-      <div class="tabs-test-resizable">
-        <mnt-tab-item-group data-tabs="many"></mnt-tab-item-group>
-      </div>
+    <h2>Estáticos · progresso e texto longo</h2>
+    <div class="toast-gallery">
+      <mnt-toast label="Progress primary" link-text="Link" progress="true" duration="60000"></mnt-toast>
+      <mnt-toast label="Progress neutral" variant="neutral" progress="true" duration="60000"></mnt-toast>
+      <mnt-toast label="Progress success" variant="success" progress="true" duration="60000"></mnt-toast>
+      <mnt-toast label="Progress warning" variant="warning" progress="true" duration="60000"></mnt-toast>
+      <mnt-toast label="Progress critical" variant="critical" progress="true" duration="60000"></mnt-toast>
+      <mnt-toast
+        label="Texto longo para validar quebra de linha no label do toast quando o conteúdo ultrapassa a largura disponível"
+        link-text="Detalhes"
+        variant="primary"
+        duration="0"
+      ></mnt-toast>
+      <mnt-toast
+        label="Texto longo expanded"
+        structure="expanded"
+        description="Descrição longa para validar o espaçamento interno, a tipografia e a quebra de linha do corpo do toast em diferentes larguras de viewport."
+        duration="0"
+      ></mnt-toast>
     </div>
 
-    <div class="tabs-test-case">
-      <h3>8. Vertical (não deve mudar)</h3>
-      <mnt-tab-item-group data-tabs="few" orientation="vertical"></mnt-tab-item-group>
+    <h2>Estáticos · métodos show/hide</h2>
+    <p>O toast abaixo começa visível. Use os botões para validar os métodos do elemento.</p>
+    <div class="toast-gallery">
+      <mnt-toast id="toast-methods" label="Toast com métodos" duration="0"></mnt-toast>
     </div>
-  </section>
+    <div class="toast-actions">
+      <mnt-button id="toast-method-hide" label="hide()" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-method-show" label="show()" variant="regular" color="primary"></mnt-button>
+      <mnt-button id="toast-static-reopen" label="Reabrir estáticos" variant="regular" color="neutral"></mnt-button>
+    </div>
+
+    <h2>Programático · API toast()</h2>
+    <p>Os botões abaixo exercitam o container e o comportamento de empilhamento, posição, limite, dismiss e auto close.</p>
+
+    <mnt-toast-container id="toast-sandbox-container" position="top-center"></mnt-toast-container>
+
+    <h3>Variantes</h3>
+    <div class="toast-actions">
+      <mnt-button id="toast-api-default" label="toast()" variant="regular" color="primary"></mnt-button>
+      <mnt-button id="toast-api-string" label="toast(string)" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-info" label="toast.info()" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-success" label="toast.success()" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-error" label="toast.error()" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-critical" label="toast.critical()" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-warning" label="toast.warning()" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-neutral" label="toast.neutral()" variant="regular" color="neutral"></mnt-button>
+    </div>
+
+    <h3>Estrutura e conteúdo</h3>
+    <div class="toast-actions">
+      <mnt-button id="toast-api-link" label="Com link" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-expanded" label="Expanded + ações" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-progress" label="Com progresso" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-no-dismiss" label="Sem dismiss" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-no-icon" label="Sem ícone" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-persistent" label="Persistente (duration 0)" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-timeout" label="Timeout 2s" variant="regular" color="neutral"></mnt-button>
+    </div>
+
+    <h3>Empilhamento, limite e posição</h3>
+    <div class="toast-actions">
+      <mnt-button id="toast-api-stack" label="Empilhar" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-limit" label="Limite (6 toasts)" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-replace" label="Mesmo id" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-unstacked" label="stacked=false" variant="regular" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-pos-top-center" label="top-center" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-pos-top-left" label="top-left" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-pos-top-right" label="top-right" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-pos-bottom-center" label="bottom-center" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-pos-bottom-left" label="bottom-left" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-pos-bottom-right" label="bottom-right" variant="stroke" color="neutral"></mnt-button>
+    </div>
+
+    <h3>Dismiss</h3>
+    <div class="toast-actions">
+      <mnt-button id="toast-api-dismiss-id" label="dismiss(id)" variant="stroke" color="neutral"></mnt-button>
+      <mnt-button id="toast-api-dismiss-all" label="dismissAll()" variant="stroke" color="neutral"></mnt-button>
+    </div>
+
+    <pre class="toast-log" id="toast-log">Log de eventos do toast</pre>
+  </main>
 
   <script>
     (function () {
-      const toTabs = (labels) => labels.map((label) => ({ id: label.toLowerCase().replace(/\s/g, '-'), label }));
-      const tabSets = {
-        few: toTabs(['Pedidos', 'Finalizados', 'Cancelados']),
-        many: toTabs(['Pedidos', 'Finalizados', 'Cancelados', 'Agendados', 'Em preparo', 'Entregues', 'Devolvidos', 'Arquivados']),
-        icons: [
-          { id: 'pedidos', label: 'Pedidos', icon: 'starOutline' },
-          { id: 'finalizados', label: 'Finalizados', icon: 'starOutline' },
-          { id: 'cancelados', label: 'Cancelados', icon: 'starOutline' },
-        ],
-      };
-
-      document.querySelectorAll('mnt-tab-item-group[data-tabs]').forEach((group) => {
-        group.tabs = tabSets[group.dataset.tabs];
-      });
-
-      const status = document.getElementById('tabs-test-status');
-      const updateStatus = () => {
-        const pageWidth = document.documentElement.scrollWidth;
-        const viewportWidth = document.documentElement.clientWidth;
-        const isOverflowing = pageWidth > viewportWidth;
-        status.classList.toggle('is-overflowing', isOverflowing);
-        status.textContent = isOverflowing
-          ? `FALHOU: página com ${pageWidth}px numa viewport de ${viewportWidth}px (scroll horizontal)`
-          : `OK: página sem scroll horizontal (${pageWidth}px / ${viewportWidth}px)`;
-      };
-
-      new ResizeObserver(updateStatus).observe(document.body);
-      window.addEventListener('resize', updateStatus);
-    })();
-  </script>
-
-  <pre class="touch-test-log" id="touch-test-log"></pre>
-
-  <script>
-    (function () {
-      const list = document.getElementById('touch-test-list');
-      const logEl = document.getElementById('touch-test-log');
+      const logEl = document.getElementById('toast-log');
       const log = (message) => {
         logEl.textContent = `${new Date().toLocaleTimeString()} · ${message}\n` + logEl.textContent;
       };
 
-      list.items = Array.from({ length: 40 }, (_, i) => ({ value: `p${i + 1}`, label: `Franquia Sao Joao - Grande vitoria - Reta da penha ${i + 1}` }));
+      const normalizeInput = (input, variant) => {
+        if (typeof input === 'string') {
+          return { label: input, variant };
+        }
 
-      document.getElementById('touch-test-toggle-fix').addEventListener('change', (e) => {
-        document.body.classList.toggle('touch-test-no-fix', e.target.checked);
-        log(e.target.checked ? 'correção DESATIVADA' : 'correção ativada');
+        return variant ? { ...input, variant: input.variant ?? variant } : input;
+      };
+
+      const getContainer = async () => {
+        let container = document.querySelector('mnt-toast-container');
+
+        if (!container) {
+          container = document.createElement('mnt-toast-container');
+          document.body.appendChild(container);
+        }
+
+        if (typeof container.show !== 'function') {
+          await customElements.whenDefined('mnt-toast-container');
+          await container.componentOnReady?.();
+        }
+
+        return container;
+      };
+
+      const showToast = async (input, variant) => {
+        const container = await getContainer();
+        const id = await container.show(normalizeInput(input, variant));
+        log(`show → ${id}`);
+        return id;
+      };
+
+      const toast = Object.assign((input) => showToast(input), {
+        success: (input) => showToast(input, 'success'),
+        error: (input) => showToast(input, 'critical'),
+        critical: (input) => showToast(input, 'critical'),
+        warning: (input) => showToast(input, 'warning'),
+        info: (input) => showToast(input, 'primary'),
+        neutral: (input) => showToast(input, 'neutral'),
+        dismiss: async (id) => {
+          const container = await getContainer();
+          await container.dismiss(id);
+          log(`dismiss → ${id ?? 'último/todos'}`);
+        },
+        dismissAll: async () => {
+          const container = await getContainer();
+          await container.dismissAll();
+          log('dismissAll');
+        },
       });
 
-      let lastSelectAt = 0;
-      list.addEventListener('optionSelect', (e) => {
-        lastSelectAt = Date.now();
-        log(`selecionou: ${e.detail ? e.detail.label : '(nenhum)'}`);
+      let lastToastId;
+
+      const bind = (id, handler) => {
+        document.getElementById(id)?.addEventListener('buttonClick', handler);
+      };
+
+      const setupStaticActions = async () => {
+        await customElements.whenDefined('mnt-toast');
+        const actionsToast = document.getElementById('toast-static-actions');
+        await actionsToast?.componentOnReady?.();
+        if (actionsToast) {
+          actionsToast.actions = [{ label: 'Desfazer' }, { label: 'Fechar' }];
+        }
+      };
+
+      document.addEventListener('toastShow', (event) => {
+        const host = event.target;
+        log(`toastShow · ${host.label ?? host.textContent?.trim() ?? ''}`);
       });
 
-      customElements.whenDefined('mnt-options-list').then(() => list.componentOnReady()).then(() => {
-        const header = list.querySelector('[role="combobox"]');
-        new MutationObserver(() => {
-          const isOpen = header.getAttribute('aria-expanded') === 'true';
-          const closedBySelection = Date.now() - lastSelectAt < 100;
-          log(isOpen ? 'abriu' : closedBySelection ? 'fechou (seleção)' : 'FECHOU SEM SELEÇÃO (dismiss)');
-        }).observe(header, { attributes: true, attributeFilter: ['aria-expanded'] });
+      document.addEventListener('toastHide', (event) => {
+        log(`toastHide · ${event.detail?.reason ?? ''} · ${event.detail?.id ?? ''}`);
       });
+
+      document.addEventListener('toastLinkClick', () => {
+        log('toastLinkClick');
+      });
+
+      document.addEventListener('toastAction', (event) => {
+        log(`toastAction · ${event.detail?.label ?? ''} · ${event.detail?.index ?? ''}`);
+      });
+
+      bind('toast-method-hide', async () => {
+        await document.getElementById('toast-methods').hide();
+      });
+
+      bind('toast-method-show', async () => {
+        await document.getElementById('toast-methods').show();
+      });
+
+      bind('toast-static-reopen', async () => {
+        const staticToasts = document.querySelectorAll('.toast-gallery mnt-toast, .toast-gallery-row mnt-toast');
+        await Promise.all(Array.from(staticToasts).map((item) => item.show()));
+        log('estáticos reabertos');
+      });
+
+      bind('toast-api-default', async () => {
+        lastToastId = await toast({ label: 'Title', linkText: 'Link', duration: 5000, progress: true });
+      });
+
+      bind('toast-api-string', async () => {
+        lastToastId = await toast('Mensagem em string');
+      });
+
+      bind('toast-api-info', async () => {
+        lastToastId = await toast.info('Informação');
+      });
+
+      bind('toast-api-success', async () => {
+        lastToastId = await toast.success({
+          label: 'Salvo',
+          structure: 'expanded',
+          description: 'A alteração foi aplicada.',
+          actions: [{ label: 'Desfazer' }, { label: 'Fechar' }],
+        });
+      });
+
+      bind('toast-api-error', async () => {
+        lastToastId = await toast.error({ label: 'Falhou', description: 'Tente novamente.' });
+      });
+
+      bind('toast-api-critical', async () => {
+        lastToastId = await toast.critical('Erro crítico');
+      });
+
+      bind('toast-api-warning', async () => {
+        lastToastId = await toast.warning('Atenção');
+      });
+
+      bind('toast-api-neutral', async () => {
+        lastToastId = await toast.neutral('Neutro');
+      });
+
+      bind('toast-api-link', async () => {
+        lastToastId = await toast({ label: 'Com link', linkText: 'Abrir', linkHref: '#toast-docs', duration: 0 });
+      });
+
+      bind('toast-api-expanded', async () => {
+        lastToastId = await toast({
+          label: 'Pedido atualizado',
+          structure: 'expanded',
+          description: 'Os itens foram sincronizados.',
+          duration: 0,
+          actions: [
+            { label: 'Ver', onClick: () => log('action onClick · Ver') },
+            { label: 'Fechar' },
+          ],
+        });
+      });
+
+      bind('toast-api-progress', async () => {
+        lastToastId = await toast({ label: 'Processando', progress: true, duration: 8000 });
+      });
+
+      bind('toast-api-no-dismiss', async () => {
+        lastToastId = await toast({ label: 'Fecha sozinho', dismiss: false, duration: 3000 });
+      });
+
+      bind('toast-api-no-icon', async () => {
+        lastToastId = await toast({ label: 'Sem ícone', icon: '', duration: 0 });
+      });
+
+      bind('toast-api-persistent', async () => {
+        lastToastId = await toast({ label: 'Fica até dismiss', duration: 0 });
+      });
+
+      bind('toast-api-timeout', async () => {
+        lastToastId = await toast({ label: 'Some em 2s', duration: 2000, progress: true });
+      });
+
+      bind('toast-api-stack', async () => {
+        lastToastId = await toast({ label: `Aviso ${Date.now()}`, variant: 'warning', progress: true, duration: 8000 });
+      });
+
+      bind('toast-api-limit', async () => {
+        const container = await getContainer();
+        container.stacked = true;
+        await toast.dismissAll();
+        for (let index = 1; index <= 6; index += 1) {
+          lastToastId = await toast({ label: `Limite ${index}`, duration: 0 });
+        }
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        log(`após limite: ${container.querySelectorAll('mnt-toast').length} toasts`);
+      });
+
+      bind('toast-api-replace', async () => {
+        lastToastId = await toast({ id: 'toast-fixed', label: `Mesmo id ${Date.now()}`, duration: 0 });
+      });
+
+      bind('toast-api-unstacked', async () => {
+        const container = await getContainer();
+        container.stacked = false;
+        lastToastId = await toast({ label: `Único ${Date.now()}`, duration: 0 });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        log(`stacked=false · ${container.querySelectorAll('mnt-toast').length} toast`);
+        container.stacked = true;
+      });
+
+      const showAt = (position) => async () => {
+        lastToastId = await toast({ label: position, position, duration: 0 });
+      };
+
+      bind('toast-api-pos-top-center', showAt('top-center'));
+      bind('toast-api-pos-top-left', showAt('top-left'));
+      bind('toast-api-pos-top-right', showAt('top-right'));
+      bind('toast-api-pos-bottom-center', showAt('bottom-center'));
+      bind('toast-api-pos-bottom-left', showAt('bottom-left'));
+      bind('toast-api-pos-bottom-right', showAt('bottom-right'));
+
+      bind('toast-api-dismiss-id', async () => {
+        if (!lastToastId) {
+          log('nenhum id para dismiss');
+          return;
+        }
+
+        await toast.dismiss(lastToastId);
+      });
+
+      bind('toast-api-dismiss-all', async () => {
+        await toast.dismissAll();
+      });
+
+      setupStaticActions();
     })();
   </script>
 </body>

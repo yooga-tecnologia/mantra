@@ -5,6 +5,15 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 Este projeto segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e [Semantic Versioning](https://semver.org/lang/pt-BR/).
 eção de event handlers
 
+## [2.11.22] - 2026-12-14
+
+### 🚀 Adicionado
+
+- **Toast**:
+  - Componente de notificação com estruturas default e expanded
+  - Ícone à esquerda customizável, link opcional e ações via slot ou API
+  - Disparo e dismiss programáticos, empilhamento, barra de progresso e tempo de auto-dismiss configurável
+
 ## [2.11.21] - 2026-12-14
 
 ### 🚀 Adicionado

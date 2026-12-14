@@ -31,6 +31,7 @@ import { TabItem, TabItemGroupProps } from "./components/tabs/tab-item-group/tab
 import { TagProps, TagRemovedEvent } from "./components/tag/tag.types";
 import { SelectionMode, TagGroupChangeEvent, TagItem } from "./components/tag-selectable-group/tag-selectable-group.types";
 import { TagProps as TagProps1 } from "./components.d";
+import { ToastAction, ToastElevation, ToastHideDetail, ToastItem, ToastOptions, ToastPosition, ToastStructure, ToastVariant } from "./components/toast/toast.types";
 import { TooltipProps } from "./components/tooltip/tooltip.types";
 import { YoogaOrbProps, YoogaOrbState } from "./components/yooga-orb/yooga-orb.types";
 export { BadgeBaseProps } from "./components/badge/badge.types";
@@ -59,6 +60,7 @@ export { TabItem, TabItemGroupProps } from "./components/tabs/tab-item-group/tab
 export { TagProps, TagRemovedEvent } from "./components/tag/tag.types";
 export { SelectionMode, TagGroupChangeEvent, TagItem } from "./components/tag-selectable-group/tag-selectable-group.types";
 export { TagProps as TagProps1 } from "./components.d";
+export { ToastAction, ToastElevation, ToastHideDetail, ToastItem, ToastOptions, ToastPosition, ToastStructure, ToastVariant } from "./components/toast/toast.types";
 export { TooltipProps } from "./components/tooltip/tooltip.types";
 export { YoogaOrbProps, YoogaOrbState } from "./components/yooga-orb/yooga-orb.types";
 export namespace Components {
@@ -626,6 +628,62 @@ export namespace Components {
         "size": TagProps['size'];
         "tags": TagItem[];
     }
+    interface MntToast {
+        "actions"?: ToastAction[];
+        "description"?: string;
+        /**
+          * @default true
+         */
+        "dismiss": boolean;
+        /**
+          * @default TOAST_DEFAULT_DURATION
+         */
+        "duration": number;
+        /**
+          * @default 'medium'
+         */
+        "elevation": ToastElevation;
+        "hide": () => Promise<void>;
+        "icon"?: ExtendedIconName | '';
+        "label"?: string;
+        "linkHref"?: string;
+        "linkText"?: string;
+        /**
+          * @default true
+         */
+        "open": boolean;
+        /**
+          * @default false
+         */
+        "progress": boolean;
+        "show": () => Promise<void>;
+        /**
+          * @default 'default'
+         */
+        "structure": ToastStructure;
+        "toastId"?: string;
+        /**
+          * @default 'primary'
+         */
+        "variant": ToastVariant;
+    }
+    interface MntToastContainer {
+        "dismiss": (id?: string) => Promise<void>;
+        "dismissAll": () => Promise<void>;
+        /**
+          * @default TOAST_DEFAULT_LIMIT
+         */
+        "limit": number;
+        /**
+          * @default TOAST_DEFAULT_POSITION
+         */
+        "position": ToastPosition;
+        "show": (options: ToastOptions) => Promise<string>;
+        /**
+          * @default true
+         */
+        "stacked": boolean;
+    }
     interface MntTooltip {
         /**
           * @default 'top'
@@ -720,6 +778,10 @@ export interface MntTagSelectableCustomEvent<T> extends CustomEvent<T> {
 export interface MntTagSelectableGroupCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMntTagSelectableGroupElement;
+}
+export interface MntToastCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMntToastElement;
 }
 declare global {
     interface HTMLMntBadgeElement extends Components.MntBadge, HTMLStencilElement {
@@ -1089,6 +1151,32 @@ declare global {
         prototype: HTMLMntTagSelectableGroupElement;
         new (): HTMLMntTagSelectableGroupElement;
     };
+    interface HTMLMntToastElementEventMap {
+        "toastShow": void;
+        "toastHide": ToastHideDetail;
+        "toastLinkClick": MouseEvent;
+        "toastAction": { label: string; index: number };
+    }
+    interface HTMLMntToastElement extends Components.MntToast, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMntToastElementEventMap>(type: K, listener: (this: HTMLMntToastElement, ev: MntToastCustomEvent<HTMLMntToastElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMntToastElementEventMap>(type: K, listener: (this: HTMLMntToastElement, ev: MntToastCustomEvent<HTMLMntToastElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMntToastElement: {
+        prototype: HTMLMntToastElement;
+        new (): HTMLMntToastElement;
+    };
+    interface HTMLMntToastContainerElement extends Components.MntToastContainer, HTMLStencilElement {
+    }
+    var HTMLMntToastContainerElement: {
+        prototype: HTMLMntToastContainerElement;
+        new (): HTMLMntToastContainerElement;
+    };
     interface HTMLMntTooltipElement extends Components.MntTooltip, HTMLStencilElement {
     }
     var HTMLMntTooltipElement: {
@@ -1131,6 +1219,8 @@ declare global {
         "mnt-tag-removable": HTMLMntTagRemovableElement;
         "mnt-tag-selectable": HTMLMntTagSelectableElement;
         "mnt-tag-selectable-group": HTMLMntTagSelectableGroupElement;
+        "mnt-toast": HTMLMntToastElement;
+        "mnt-toast-container": HTMLMntToastContainerElement;
         "mnt-tooltip": HTMLMntTooltipElement;
         "mnt-yooga-orb": HTMLMntYoogaOrbElement;
     }
@@ -1144,7 +1234,7 @@ declare namespace LocalJSX {
          */
         "color"?: BadgeBaseProps['color'];
         "icon"?: BadgeBaseProps['icon'];
-        "label"?: BadgeBaseProps['label'];
+        "label": BadgeBaseProps['label'];
         /**
           * @default 'medium'
          */
@@ -1728,7 +1818,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         "icon"?: TagProps['icon'];
-        "label"?: TagProps['label'];
+        "label": TagProps['label'];
         "onTagRemoved"?: (event: MntTagRemovableCustomEvent<TagRemovedEvent>) => void;
         /**
           * @default 'medium'
@@ -1767,6 +1857,61 @@ declare namespace LocalJSX {
          */
         "size"?: TagProps['size'];
         "tags": TagItem[];
+    }
+    interface MntToast {
+        "actions"?: ToastAction[];
+        "description"?: string;
+        /**
+          * @default true
+         */
+        "dismiss"?: boolean;
+        /**
+          * @default TOAST_DEFAULT_DURATION
+         */
+        "duration"?: number;
+        /**
+          * @default 'medium'
+         */
+        "elevation"?: ToastElevation;
+        "icon"?: ExtendedIconName | '';
+        "label"?: string;
+        "linkHref"?: string;
+        "linkText"?: string;
+        "onToastAction"?: (event: MntToastCustomEvent<{ label: string; index: number }>) => void;
+        "onToastHide"?: (event: MntToastCustomEvent<ToastHideDetail>) => void;
+        "onToastLinkClick"?: (event: MntToastCustomEvent<MouseEvent>) => void;
+        "onToastShow"?: (event: MntToastCustomEvent<void>) => void;
+        /**
+          * @default true
+         */
+        "open"?: boolean;
+        /**
+          * @default false
+         */
+        "progress"?: boolean;
+        /**
+          * @default 'default'
+         */
+        "structure"?: ToastStructure;
+        "toastId"?: string;
+        /**
+          * @default 'primary'
+         */
+        "variant"?: ToastVariant;
+    }
+    interface MntToastContainer {
+        /**
+          * @default TOAST_DEFAULT_LIMIT
+         */
+        "limit"?: number;
+        /**
+          * @default TOAST_DEFAULT_POSITION
+         */
+        "position"?: ToastPosition;
+        /**
+          * @default true
+         */
+        "stacked"?: boolean;
     }
     interface MntTooltip {
         /**
@@ -2030,6 +2175,26 @@ declare namespace LocalJSX {
         "selectedIds": string;
         "fullWidth": boolean;
     }
+    interface MntToastAttributes {
+        "label": string;
+        "description": string;
+        "structure": ToastStructure;
+        "variant": ToastVariant;
+        "elevation": ToastElevation;
+        "icon": ExtendedIconName | '';
+        "dismiss": boolean;
+        "duration": number;
+        "progress": boolean;
+        "linkText": string;
+        "linkHref": string;
+        "toastId": string;
+        "open": boolean;
+    }
+    interface MntToastContainerAttributes {
+        "position": ToastPosition;
+        "limit": number;
+        "stacked": boolean;
+    }
     interface MntTooltipAttributes {
         "text": TooltipProps['text'];
         "position": TooltipProps['position'];
@@ -2043,7 +2208,7 @@ declare namespace LocalJSX {
     }
 
     interface IntrinsicElements {
-        "mnt-badge": Omit<MntBadge, keyof MntBadgeAttributes> & { [K in keyof MntBadge & keyof MntBadgeAttributes]?: MntBadge[K] } & { [K in keyof MntBadge & keyof MntBadgeAttributes as `attr:${K}`]?: MntBadgeAttributes[K] } & { [K in keyof MntBadge & keyof MntBadgeAttributes as `prop:${K}`]?: MntBadge[K] };
+        "mnt-badge": Omit<MntBadge, keyof MntBadgeAttributes> & { [K in keyof MntBadge & keyof MntBadgeAttributes]?: MntBadge[K] } & { [K in keyof MntBadge & keyof MntBadgeAttributes as `attr:${K}`]?: MntBadgeAttributes[K] } & { [K in keyof MntBadge & keyof MntBadgeAttributes as `prop:${K}`]?: MntBadge[K] } & OneOf<"label", MntBadge["label"]>;
         "mnt-badge-icon": Omit<MntBadgeIcon, keyof MntBadgeIconAttributes> & { [K in keyof MntBadgeIcon & keyof MntBadgeIconAttributes]?: MntBadgeIcon[K] } & { [K in keyof MntBadgeIcon & keyof MntBadgeIconAttributes as `attr:${K}`]?: MntBadgeIconAttributes[K] } & { [K in keyof MntBadgeIcon & keyof MntBadgeIconAttributes as `prop:${K}`]?: MntBadgeIcon[K] };
         "mnt-brand": Omit<MntBrand, keyof MntBrandAttributes> & { [K in keyof MntBrand & keyof MntBrandAttributes]?: MntBrand[K] } & { [K in keyof MntBrand & keyof MntBrandAttributes as `attr:${K}`]?: MntBrandAttributes[K] } & { [K in keyof MntBrand & keyof MntBrandAttributes as `prop:${K}`]?: MntBrand[K] } & OneOf<"name", MntBrand["name"]>;
         "mnt-button": Omit<MntButton, keyof MntButtonAttributes> & { [K in keyof MntButton & keyof MntButtonAttributes]?: MntButton[K] } & { [K in keyof MntButton & keyof MntButtonAttributes as `attr:${K}`]?: MntButtonAttributes[K] } & { [K in keyof MntButton & keyof MntButtonAttributes as `prop:${K}`]?: MntButton[K] };
@@ -2069,9 +2234,11 @@ declare namespace LocalJSX {
         "mnt-tab-item": Omit<MntTabItem, keyof MntTabItemAttributes> & { [K in keyof MntTabItem & keyof MntTabItemAttributes]?: MntTabItem[K] } & { [K in keyof MntTabItem & keyof MntTabItemAttributes as `attr:${K}`]?: MntTabItemAttributes[K] } & { [K in keyof MntTabItem & keyof MntTabItemAttributes as `prop:${K}`]?: MntTabItem[K] } & OneOf<"tabId", MntTabItem["tabId"]> & OneOf<"label", MntTabItem["label"]>;
         "mnt-tab-item-group": Omit<MntTabItemGroup, keyof MntTabItemGroupAttributes> & { [K in keyof MntTabItemGroup & keyof MntTabItemGroupAttributes]?: MntTabItemGroup[K] } & { [K in keyof MntTabItemGroup & keyof MntTabItemGroupAttributes as `attr:${K}`]?: MntTabItemGroupAttributes[K] } & { [K in keyof MntTabItemGroup & keyof MntTabItemGroupAttributes as `prop:${K}`]?: MntTabItemGroup[K] } & OneOf<"tabs", MntTabItemGroup["tabs"]>;
         "mnt-tag": Omit<MntTag, keyof MntTagAttributes> & { [K in keyof MntTag & keyof MntTagAttributes]?: MntTag[K] } & { [K in keyof MntTag & keyof MntTagAttributes as `attr:${K}`]?: MntTagAttributes[K] } & { [K in keyof MntTag & keyof MntTagAttributes as `prop:${K}`]?: MntTag[K] };
-        "mnt-tag-removable": Omit<MntTagRemovable, keyof MntTagRemovableAttributes> & { [K in keyof MntTagRemovable & keyof MntTagRemovableAttributes]?: MntTagRemovable[K] } & { [K in keyof MntTagRemovable & keyof MntTagRemovableAttributes as `attr:${K}`]?: MntTagRemovableAttributes[K] } & { [K in keyof MntTagRemovable & keyof MntTagRemovableAttributes as `prop:${K}`]?: MntTagRemovable[K] };
+        "mnt-tag-removable": Omit<MntTagRemovable, keyof MntTagRemovableAttributes> & { [K in keyof MntTagRemovable & keyof MntTagRemovableAttributes]?: MntTagRemovable[K] } & { [K in keyof MntTagRemovable & keyof MntTagRemovableAttributes as `attr:${K}`]?: MntTagRemovableAttributes[K] } & { [K in keyof MntTagRemovable & keyof MntTagRemovableAttributes as `prop:${K}`]?: MntTagRemovable[K] } & OneOf<"label", MntTagRemovable["label"]>;
         "mnt-tag-selectable": Omit<MntTagSelectable, keyof MntTagSelectableAttributes> & { [K in keyof MntTagSelectable & keyof MntTagSelectableAttributes]?: MntTagSelectable[K] } & { [K in keyof MntTagSelectable & keyof MntTagSelectableAttributes as `attr:${K}`]?: MntTagSelectableAttributes[K] } & { [K in keyof MntTagSelectable & keyof MntTagSelectableAttributes as `prop:${K}`]?: MntTagSelectable[K] } & OneOf<"label", MntTagSelectable["label"]>;
         "mnt-tag-selectable-group": Omit<MntTagSelectableGroup, keyof MntTagSelectableGroupAttributes> & { [K in keyof MntTagSelectableGroup & keyof MntTagSelectableGroupAttributes]?: MntTagSelectableGroup[K] } & { [K in keyof MntTagSelectableGroup & keyof MntTagSelectableGroupAttributes as `attr:${K}`]?: MntTagSelectableGroupAttributes[K] } & { [K in keyof MntTagSelectableGroup & keyof MntTagSelectableGroupAttributes as `prop:${K}`]?: MntTagSelectableGroup[K] };
+        "mnt-toast": Omit<MntToast, keyof MntToastAttributes> & { [K in keyof MntToast & keyof MntToastAttributes]?: MntToast[K] } & { [K in keyof MntToast & keyof MntToastAttributes as `attr:${K}`]?: MntToastAttributes[K] } & { [K in keyof MntToast & keyof MntToastAttributes as `prop:${K}`]?: MntToast[K] };
+        "mnt-toast-container": Omit<MntToastContainer, keyof MntToastContainerAttributes> & { [K in keyof MntToastContainer & keyof MntToastContainerAttributes]?: MntToastContainer[K] } & { [K in keyof MntToastContainer & keyof MntToastContainerAttributes as `attr:${K}`]?: MntToastContainerAttributes[K] } & { [K in keyof MntToastContainer & keyof MntToastContainerAttributes as `prop:${K}`]?: MntToastContainer[K] };
         "mnt-tooltip": Omit<MntTooltip, keyof MntTooltipAttributes> & { [K in keyof MntTooltip & keyof MntTooltipAttributes]?: MntTooltip[K] } & { [K in keyof MntTooltip & keyof MntTooltipAttributes as `attr:${K}`]?: MntTooltipAttributes[K] } & { [K in keyof MntTooltip & keyof MntTooltipAttributes as `prop:${K}`]?: MntTooltip[K] };
         "mnt-yooga-orb": Omit<MntYoogaOrb, keyof MntYoogaOrbAttributes> & { [K in keyof MntYoogaOrb & keyof MntYoogaOrbAttributes]?: MntYoogaOrb[K] } & { [K in keyof MntYoogaOrb & keyof MntYoogaOrbAttributes as `attr:${K}`]?: MntYoogaOrbAttributes[K] } & { [K in keyof MntYoogaOrb & keyof MntYoogaOrbAttributes as `prop:${K}`]?: MntYoogaOrb[K] };
     }
@@ -2109,6 +2276,8 @@ declare module "@stencil/core" {
             "mnt-tag-removable": LocalJSX.IntrinsicElements["mnt-tag-removable"] & JSXBase.HTMLAttributes<HTMLMntTagRemovableElement>;
             "mnt-tag-selectable": LocalJSX.IntrinsicElements["mnt-tag-selectable"] & JSXBase.HTMLAttributes<HTMLMntTagSelectableElement>;
             "mnt-tag-selectable-group": LocalJSX.IntrinsicElements["mnt-tag-selectable-group"] & JSXBase.HTMLAttributes<HTMLMntTagSelectableGroupElement>;
+            "mnt-toast": LocalJSX.IntrinsicElements["mnt-toast"] & JSXBase.HTMLAttributes<HTMLMntToastElement>;
+            "mnt-toast-container": LocalJSX.IntrinsicElements["mnt-toast-container"] & JSXBase.HTMLAttributes<HTMLMntToastContainerElement>;
             "mnt-tooltip": LocalJSX.IntrinsicElements["mnt-tooltip"] & JSXBase.HTMLAttributes<HTMLMntTooltipElement>;
             "mnt-yooga-orb": LocalJSX.IntrinsicElements["mnt-yooga-orb"] & JSXBase.HTMLAttributes<HTMLMntYoogaOrbElement>;
         }
