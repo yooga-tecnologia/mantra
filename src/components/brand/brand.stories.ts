@@ -115,7 +115,7 @@ export const AllVariants: StoryFn = () => {
     <div class="sb-grid-3 sb-grid-row-title sb-grid-row-divider">
       <p class="label-medium-medium text-color-title">Name</p>
       <p class="label-medium-medium text-color-title">Default Color</p>
-      <p class="label-medium-medium text-color-title">Redered</p>
+      <p class="label-medium-medium text-color-title">Rendered</p>
     </div>
     ${renderAllBrands().join('')}
   </div>
