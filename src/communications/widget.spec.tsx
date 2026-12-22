@@ -22,7 +22,7 @@ describe('createCommunicationsWidget', () => {
   let fetchMock: jest.Mock;
   let nextBody: unknown;
 
-  const createWidget = (options: Partial<CommunicationsWidgetOptions> = {}) => createCommunicationsWidget({ baseUrl: BASE_URL, token: 'jwt', platform: 'ionic', ...options });
+  const createWidget = (options: Partial<CommunicationsWidgetOptions> = {}) => createCommunicationsWidget({ baseUrl: BASE_URL, token: 'jwt', platform: 'android', ...options });
   const popups = () => page.body.querySelectorAll(POPUP);
   const calls = () => fetchMock.mock.calls.map(([url, init]) => ({ path: url.replace(BASE_URL, ''), body: JSON.parse(init.body) }));
   const interactions = () =>
@@ -49,7 +49,7 @@ describe('createCommunicationsWidget', () => {
     await createWidget({ context: { appVersion: '1' } }).track('login');
     await page.waitForChanges();
 
-    expect(calls()[0]).toEqual({ path: '/communications/next', body: { event: 'login', platform: 'ionic', context: { appVersion: '1' } } });
+    expect(calls()[0]).toEqual({ path: '/communications/next', body: { event: 'login', platform: 'android', context: { appVersion: '1' } } });
     expect(popups()).toHaveLength(1);
     expect(interactions()).toEqual(['view']);
   });
@@ -58,7 +58,7 @@ describe('createCommunicationsWidget', () => {
     nextBody = { communication: null };
     await createWidget({ context: { appVersion: '1' } }).track('route_view', { route: '/pedidos' });
 
-    expect(calls()).toEqual([{ path: '/communications/next', body: { event: 'route_view', platform: 'ionic', context: { appVersion: '1', route: '/pedidos' } } }]);
+    expect(calls()).toEqual([{ path: '/communications/next', body: { event: 'route_view', platform: 'android', context: { appVersion: '1', route: '/pedidos' } } }]);
     expect(popups()).toHaveLength(0);
   });
 

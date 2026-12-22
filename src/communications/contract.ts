@@ -6,6 +6,8 @@ export const COMMUNICATIONS_PATH = '/communications';
 
 export type CommunicationEvent = 'login' | 'route_view';
 export type InteractionType = 'view' | 'click' | 'dismiss';
+/** Onde o app roda. São os mesmos nomes que o editor usa no público da comunicação. */
+export type CommunicationPlatform = 'android' | 'ios' | 'electron' | 'web';
 export type CommunicationContext = Record<string, unknown>;
 
 export interface TextBlock {
@@ -48,7 +50,7 @@ export interface Communication {
 
 export interface NextRequest {
   event: CommunicationEvent;
-  platform: string;
+  platform: CommunicationPlatform;
   context: CommunicationContext;
 }
 
@@ -58,7 +60,7 @@ export interface NextResponse {
 
 export interface InteractionRequest {
   type: InteractionType;
-  platform: string;
+  platform: CommunicationPlatform;
 }
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';

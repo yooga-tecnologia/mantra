@@ -3,6 +3,8 @@ import type { CommunicationsClientOptions } from './client';
 import { isInternalPath } from './contract';
 import type { Communication, CommunicationContext, CommunicationEvent, InteractionType } from './contract';
 
+export type { CommunicationPlatform } from './contract';
+
 export interface CommunicationsWidgetOptions extends CommunicationsClientOptions {
   /** Contexto enviado em todo evento. */
   context?: CommunicationContext;

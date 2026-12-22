@@ -10,7 +10,7 @@ describe('CommunicationsClient', () => {
   const originalFetch = global.fetch;
   let fetchMock: jest.Mock;
 
-  const createClient = (options: Partial<CommunicationsClientOptions> = {}) => new CommunicationsClient({ baseUrl: BASE_URL, token: 'jwt', platform: 'ionic', ...options });
+  const createClient = (options: Partial<CommunicationsClientOptions> = {}) => new CommunicationsClient({ baseUrl: BASE_URL, token: 'jwt', platform: 'android', ...options });
 
   beforeEach(() => {
     fetchMock = jest.fn().mockResolvedValue(respond(200, JSON.stringify({ communication })));
@@ -29,7 +29,7 @@ describe('CommunicationsClient', () => {
     expect(init.method).toBe('POST');
     expect(init.redirect).toBe('error');
     expect(init.headers).toEqual({ 'Content-Type': 'application/json', 'Authorization': 'Bearer jwt', 'version': '9.1.0' });
-    expect(JSON.parse(init.body)).toEqual({ event: 'route_view', platform: 'ionic', context: { route: '/pedidos' } });
+    expect(JSON.parse(init.body)).toEqual({ event: 'route_view', platform: 'android', context: { route: '/pedidos' } });
     expect(result).toEqual(communication);
   });
 
@@ -39,7 +39,7 @@ describe('CommunicationsClient', () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`${BASE_URL}/communications/a%2Fb/interaction`);
-    expect(JSON.parse(init.body)).toEqual({ type: 'click', platform: 'ionic' });
+    expect(JSON.parse(init.body)).toEqual({ type: 'click', platform: 'android' });
   });
 
   it('usa keepalive só quando pedido', async () => {

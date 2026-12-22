@@ -1,5 +1,5 @@
 import { COMMUNICATIONS_PATH, isExternalUrl, parseNextResponse } from './contract';
-import type { Communication, CommunicationContext, CommunicationEvent, InteractionRequest, InteractionType, NextRequest } from './contract';
+import type { Communication, CommunicationContext, CommunicationEvent, CommunicationPlatform, InteractionRequest, InteractionType, NextRequest } from './contract';
 
 type TokenValue = string | null | undefined;
 
@@ -8,8 +8,8 @@ export interface CommunicationsClientOptions {
   baseUrl: string;
   /** JWT do produto, sem o prefixo "Bearer". Prefira a função: ela é lida a cada chamada e acompanha a renovação do token. */
   token: TokenValue | (() => TokenValue | Promise<TokenValue>);
-  /** Produto que hospeda o widget. Ex.: "ionic". */
-  platform: string;
+  /** Onde o app roda: "android", "ios", "electron" ou "web". */
+  platform: CommunicationPlatform;
   /** Versão do produto, enviada no header `version`, que a node-api usa para validar a sessão. */
   version?: string;
 }

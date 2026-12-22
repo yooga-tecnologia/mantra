@@ -54,7 +54,7 @@ A fonte é a Poppins que a página já carrega. Sem ela, o pop-up usa a sans-ser
 const widget = createCommunicationsWidget({
   baseUrl: 'https://api4.yooga.com.br',
   token: () => localStorage.getItem('token'),
-  platform: 'ionic',
+  platform: 'web',
   version: '2026.21.0',
 });
 
@@ -71,7 +71,7 @@ widget.destroy();
 | --- | --- | --- |
 | `baseUrl` | sim | URL da node-api do ambiente, com ou sem `/` no final |
 | `token` | sim | JWT do produto, sem `Bearer`. Aceita texto ou função, síncrona ou assíncrona. Prefira a função: ela é lida a cada chamada e acompanha a renovação do token. Sem token, o widget não chama a node-api |
-| `platform` | sim | Produto que hospeda o widget, como `ionic` |
+| `platform` | sim | Onde o app roda: `android`, `ios`, `electron` ou `web`. São os mesmos nomes que o editor usa no público da comunicação. Produto que só roda no navegador usa `web` |
 | `version` | não | Versão do produto, enviada no header `version`. Com ela, a node-api confere se a sessão do JWT foi revogada. Envie a mesma que o produto já manda nas outras chamadas |
 | `context` | não | Dados enviados em todo evento |
 | `onAction(url)` | não | Abre o link do botão. Sem ela, link `http(s)` abre em nova aba e caminho interno (`/pedidos`) recarrega a página nesse endereço. Em SPA, use para navegar pelo router |
@@ -111,8 +111,10 @@ Em WebView sem `showModal` (iOS anterior ao 15.4), o pop-up aparece sem o fundo 
 ```ts
 import { Injectable, NgZone } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
+import { Platform } from '@ionic/angular';
 import { createCommunicationsWidget } from '@yooga-tecnologia/mantra-communications/communications';
-import type { CommunicationsWidget } from '@yooga-tecnologia/mantra-communications/communications';
+import type { CommunicationPlatform, CommunicationsWidget } from '@yooga-tecnologia/mantra-communications/communications';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
@@ -123,7 +125,7 @@ export class CommunicationsService {
   private widget?: CommunicationsWidget;
   private routes?: Subscription;
 
-  constructor(private router: Router, private zone: NgZone) {}
+  constructor(private router: Router, private zone: NgZone, private platform: Platform) {}
 
   /** Chame ao entrar no app com o token salvo. `isLogin` separa o login de uma sessão restaurada. */
   start(isLogin: boolean) {
@@ -132,7 +134,7 @@ export class CommunicationsService {
     const widget = createCommunicationsWidget({
       baseUrl: environment.api_url,
       token: () => localStorage.getItem('token'),
-      platform: 'ionic',
+      platform: this.getPlatform(),
       version: environment.version,
       onAction: (url) => (url.startsWith('/') ? this.zone.run(() => this.router.navigateByUrl(url)) : window.open(url, '_blank', 'noopener')),
     });
@@ -153,18 +155,23 @@ export class CommunicationsService {
     this.routes?.unsubscribe();
     this.widget?.destroy();
   }
+
+  /** No app desktop, o Capacitor responde `web`, então o Electron vem antes. */
+  private getPlatform(): CommunicationPlatform {
+    return this.platform.is('electron') ? 'electron' : (Capacitor.getPlatform() as CommunicationPlatform);
+  }
 }
 ```
 
 ## Outros produtos
 
-O código é o mesmo. Mudam a `platform`, a origem do token e o router usado em `onAction`:
+O código é o mesmo. Produto web usa `platform: 'web'`. Mudam só a origem do token e o router usado em `onAction`:
 
 ```ts
 const widget = createCommunicationsWidget({
   baseUrl: NODE_API_URL,
   token: () => session.getToken(),
-  platform: 'painel',
+  platform: 'web',
   onAction: (url) => (url.startsWith('/') ? router.push(url) : window.open(url, '_blank', 'noopener')),
 });
 ```
@@ -180,7 +187,7 @@ Toda chamada leva `Authorization: Bearer <jwt>` e, se informado, o header `versi
 **`POST /communications/next`**
 
 ```json
-{ "event": "route_view", "platform": "ionic", "context": { "route": "/pedidos" } }
+{ "event": "route_view", "platform": "android", "context": { "route": "/pedidos" } }
 ```
 
 Resposta com comunicação:
@@ -207,7 +214,7 @@ Sem comunicação: `{ "communication": null }` ou `204`.
 **`POST /communications/:id/interaction`**
 
 ```json
-{ "type": "view", "platform": "ionic" }
+{ "type": "view", "platform": "android" }
 ```
 
 `type` é `view`, `click` ou `dismiss`. O corpo da resposta é ignorado.
