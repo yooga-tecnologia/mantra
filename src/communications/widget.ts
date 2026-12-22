@@ -1,5 +1,6 @@
 import { CommunicationsClient } from './client';
 import type { CommunicationsClientOptions } from './client';
+import { isInternalPath } from './contract';
 import type { Communication, CommunicationContext, CommunicationEvent, InteractionType } from './contract';
 
 export interface CommunicationsWidgetOptions extends CommunicationsClientOptions {
@@ -21,6 +22,9 @@ export interface CommunicationsWidget {
 
 const POPUP_TAG = 'mnt-communication-popup';
 
+/** Quanto a navegação espera o clique sair quando o token do host é assíncrono. */
+const CLICK_SEND_LIMIT_MS = 1_000;
+
 const openUrl = (url: string): void => {
   if (url.startsWith('/')) {
     window.location.assign(url);
@@ -35,8 +39,8 @@ export function createCommunicationsWidget(options: CommunicationsWidgetOptions)
   const onAction = options.onAction ?? openUrl;
 
   let popup: HTMLElement | null = null;
-  let destroyed = false;
-  let lastRouteView = 0;
+  const lifetime = new AbortController();
+  let cancelRouteView: (() => void) | null = null;
   let queue: Promise<void> = Promise.resolve();
 
   const reportError = (error: unknown): void => {
@@ -54,44 +58,80 @@ export function createCommunicationsWidget(options: CommunicationsWidgetOptions)
   };
 
   const show = ({ id, template, blocks }: Communication): void => {
-    const interact = (type: InteractionType) => void client.interact(id, type).catch(reportError);
+    const interact = (type: InteractionType, onSent?: () => void): Promise<void> =>
+      client.interact(id, type, { signal: lifetime.signal, onSent }).catch((error) => {
+        if (!lifetime.signal.aborted) reportError(error);
+      });
+    // O próximo `next` espera o desfecho chegar ao servidor. Senão, ele pode devolver a mesma comunicação.
+    const finish = (type: InteractionType, onSent?: () => void): Promise<void> => {
+      closePopup();
+      let release: () => void;
+      const settled = new Promise<void>((resolve) => (release = resolve));
+      // Entra na fila antes do envio: `onSent` pode navegar e chamar `track` na mesma hora.
+      queue = queue.then(() => settled);
+      return interact(type, onSent).then(() => release());
+    };
     const element = Object.assign(document.createElement(POPUP_TAG), { template, blocks });
 
-    element.addEventListener('popupView', () => interact('view'));
-    element.addEventListener('popupDismiss', () => {
-      closePopup();
-      interact('dismiss');
+    element.addEventListener('popupView', () => {
+      if (popup === element) void interact('view');
     });
+    element.addEventListener('popupDismiss', () => void finish('dismiss'));
     element.addEventListener('popupAction', (event) => {
       const { url } = (event as CustomEvent<{ url?: string }>).detail;
-      closePopup();
-      interact('click');
+      let opened = false;
+      const open = () => {
+        if (!url || opened || lifetime.signal.aborted) return;
+        opened = true;
+        try {
+          onAction(url);
+        } catch (error) {
+          reportError(error);
+        }
+      };
 
-      if (!url) return;
-      try {
-        onAction(url);
-      } catch (error) {
-        reportError(error);
+      // Caminho interno pode descarregar a página, então o clique sai antes. Link externo abre na hora, por causa do bloqueio de pop-up.
+      if (isInternalPath(url)) {
+        const limit = setTimeout(open, CLICK_SEND_LIMIT_MS);
+        void finish('click', open).then(() => {
+          clearTimeout(limit);
+          open();
+        });
+      } else {
+        void finish('click');
+        open();
       }
     });
 
-    popup = element;
     document.body.appendChild(element);
+    popup = element;
   };
 
   const track = (event: CommunicationEvent, context: CommunicationContext = {}): Promise<void> => {
-    const routeView = event === 'route_view' ? ++lastRouteView : null;
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    if (event === 'route_view') {
+      cancelRouteView?.();
+      cancelRouteView = cancel;
+    }
     // Com pop-up aberto não há onde exibir outro, e a resposta de uma rota que o usuário já deixou não serve mais.
-    const shouldSkip = () => destroyed || popup !== null || (routeView !== null && routeView !== lastRouteView);
+    const shouldSkip = () => request.signal.aborted || lifetime.signal.aborted || popup?.isConnected;
 
     // Um evento por vez: `login` seguido de `route_view` não pode abrir dois pop-ups.
     queue = queue
       .then(async () => {
         if (shouldSkip()) return;
-        const communication = await client.next(event, { ...options.context, ...context });
-        if (communication && !shouldSkip()) show(communication);
+        lifetime.signal.addEventListener('abort', cancel);
+        try {
+          const communication = await client.next(event, { ...options.context, ...context }, request.signal);
+          if (communication && !shouldSkip()) show(communication);
+        } finally {
+          lifetime.signal.removeEventListener('abort', cancel);
+        }
       })
-      .catch(reportError);
+      .catch((error) => {
+        if (!request.signal.aborted) reportError(error);
+      });
 
     return queue;
   };
@@ -99,7 +139,7 @@ export function createCommunicationsWidget(options: CommunicationsWidgetOptions)
   return {
     track,
     destroy: () => {
-      destroyed = true;
+      lifetime.abort();
       closePopup();
     },
   };

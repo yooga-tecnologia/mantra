@@ -42,6 +42,35 @@ describe('CommunicationsClient', () => {
     expect(JSON.parse(init.body)).toEqual({ type: 'click', platform: 'ionic' });
   });
 
+  it('usa keepalive só no clique', async () => {
+    const client = createClient();
+    await client.interact(1, 'click');
+    await client.interact(1, 'view');
+    await client.next('login', {});
+
+    expect(fetchMock.mock.calls.map(([, init]) => init.keepalive)).toEqual([true, undefined, undefined]);
+  });
+
+  it('com token síncrono, envia a interação antes de devolver o controle', () => {
+    void createClient({ token: () => 'jwt' }).interact(1, 'click');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('avisa quando a interação não sai por falta de token', async () => {
+    await expect(createClient({ token: () => null }).interact(1, 'click')).rejects.toThrow('sem token');
+  });
+
+  it('cancelar durante a busca do token impede a chamada', async () => {
+    const controller = new AbortController();
+    let resolveToken: (token: string) => void;
+    const result = createClient({ token: () => new Promise<string>((resolve) => (resolveToken = resolve)) }).next('login', {}, controller.signal);
+    controller.abort();
+    resolveToken('jwt');
+
+    await expect(result).rejects.toThrow('cancelada');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('lê o token a cada chamada', async () => {
     const token = jest.fn().mockResolvedValueOnce('um').mockReturnValueOnce('dois');
     const client = createClient({ token });
@@ -73,10 +102,14 @@ describe('CommunicationsClient', () => {
 
   it('aborta a chamada que passa do tempo limite', async () => {
     jest.useFakeTimers();
-    fetchMock.mockImplementation((_url, { signal }) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new Error('abortada')))));
-    const result = expect(createClient().next('login', {})).rejects.toThrow('abortada');
-    await jest.advanceTimersByTimeAsync(10_000);
-    await result;
-    jest.useRealTimers();
+    try {
+      fetchMock.mockImplementation((_url, { signal }) => new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new Error('abortada')))));
+      const slowFetch = expect(createClient().next('login', {})).rejects.toThrow('abortada');
+      const slowToken = expect(createClient({ token: () => new Promise<string>(() => undefined) }).next('login', {})).rejects.toThrow('cancelada');
+      await jest.advanceTimersByTimeAsync(10_000);
+      await Promise.all([slowFetch, slowToken]);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

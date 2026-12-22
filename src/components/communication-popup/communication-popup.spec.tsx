@@ -71,6 +71,23 @@ describe('mnt-communication-popup', () => {
     expect(root.querySelector('dialog')).not.toHaveAttribute('open');
   });
 
+  it('Esc no dialog nativo (evento close) emite popupDismiss', async () => {
+    const { root, popupDismiss } = await render();
+    root.querySelector('dialog').dispatchEvent(new Event('close'));
+
+    expect(popupDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem suporte a dialog, Esc também fecha', async () => {
+    const { root, popupDismiss } = await render();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+    expect(popupDismiss).not.toHaveBeenCalled();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(popupDismiss).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('dialog')).not.toHaveAttribute('open');
+  });
+
   it('emite só popupAction no clique do botão', async () => {
     const { root, popupDismiss, popupAction } = await render();
     root.querySelector('mnt-button').dispatchEvent(new CustomEvent('buttonClick'));

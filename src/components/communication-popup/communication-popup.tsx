@@ -29,11 +29,21 @@ export class CommunicationPopup {
   private closed = false;
 
   componentDidLoad() {
-    // WebView sem suporte a <dialog> cai no atributo `open`, com o posicionamento do CSS.
-    if (this.dialog?.showModal) this.dialog.showModal();
-    else this.dialog?.setAttribute('open', '');
+    // Removido antes de carregar: `showModal` falharia e o `view` contaria algo que ninguém viu.
+    if (!this.dialog?.isConnected) return;
+
+    // WebView sem suporte a <dialog> cai no atributo `open`, com o posicionamento do CSS e o Esc tratado aqui.
+    if (this.dialog.showModal) this.dialog.showModal();
+    else {
+      this.dialog.setAttribute('open', '');
+      document.addEventListener('keydown', this.handleEscape);
+    }
 
     this.popupView.emit();
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('keydown', this.handleEscape);
   }
 
   /** `close()` dispara o evento nativo `close`, então a trava garante um único desfecho: clique ou dispensa. */
@@ -48,6 +58,10 @@ export class CommunicationPopup {
   }
 
   private handleDismiss = () => this.finish(() => this.popupDismiss.emit());
+
+  private handleEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') this.handleDismiss();
+  };
 
   private renderBlock(block: CommunicationBlock) {
     switch (block.type) {

@@ -19,7 +19,7 @@
     },
     "./communications": {
       "types": "./communications/index.d.ts",
-      "import": "./communications/index.js",
+      "import": "./communications/index.mjs",
       "require": "./communications/index.umd.js"
     },
     "./communications/index.umd.js": "./communications/index.umd.js"

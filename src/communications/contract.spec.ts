@@ -25,6 +25,10 @@ describe('contrato da Central de Comunicações', () => {
     [{ type: 'image', url: 'data:image/svg+xml,<svg/>' }],
     [{ type: 'button', label: 'Ver', url: 'javascript:alert(1)' }],
     [{ type: 'button', label: 'Ver', url: '//evil.com' }],
+    [{ type: 'button', label: 'Ver', url: '/\\evil.com' }],
+    [{ type: 'button', label: 'Ver', url: '/\t/evil.com' }],
+    [{ type: 'button', label: 'Ver', url: '/\n/evil.com' }],
+    [{ type: 'button', label: 'Ver', url: 'https://' }],
   ])('ignora %j', (block) => {
     expect(isRenderableBlock(block)).toBe(false);
   });

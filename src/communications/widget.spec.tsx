@@ -114,6 +114,101 @@ describe('createCommunicationsWidget', () => {
     expect(popups()).toHaveLength(1);
   });
 
+  const deferred = <T,>() => {
+    let resolve: (value: T) => void;
+    const promise = new Promise<T>((done) => (resolve = done));
+    return { promise, resolve };
+  };
+  const response = (body: unknown) => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('descarta a resposta de uma rota que chegou depois da troca, sem view', async () => {
+    const slow = deferred<unknown>();
+    fetchMock.mockImplementationOnce(() => slow.promise);
+    const widget = createWidget();
+    const first = widget.track('route_view', { route: '/a' });
+    await flush();
+    const second = widget.track('route_view', { route: '/b' });
+    slow.resolve(response({ communication: { ...communication, id: 'a' } }));
+    await Promise.all([first, second]);
+    await page.waitForChanges();
+
+    const paths = calls().map(({ path }) => path);
+    expect(paths).toEqual(['/communications/next', '/communications/next', '/communications/42/interaction']);
+    expect(popups()).toHaveLength(1);
+  });
+
+  it('destroy com next em andamento: cancela, não exibe e não avisa erro', async () => {
+    const slow = deferred<unknown>();
+    const onError = jest.fn();
+    fetchMock.mockImplementationOnce(() => slow.promise);
+    const widget = createWidget({ onError });
+    const pending = widget.track('login');
+    await flush();
+    widget.destroy();
+    expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+    slow.resolve(response({ communication }));
+    await pending;
+
+    expect(popups()).toHaveLength(0);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('destroy durante a busca do token: nenhuma chamada sai', async () => {
+    const token = deferred<string>();
+    const widget = createWidget({ token: () => token.promise });
+    const pending = widget.track('login');
+    await flush();
+    widget.destroy();
+    token.resolve('jwt');
+    await pending;
+    await flush();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('pop-up removido antes de carregar não conta view', async () => {
+    const widget = createWidget();
+    await widget.track('login');
+    widget.destroy();
+    await page.waitForChanges();
+    await flush();
+
+    expect(interactions()).toEqual([]);
+  });
+
+  it('o next da navegação do CTA espera o click terminar', async () => {
+    const click = deferred<unknown>();
+    const widget = createWidget({ onAction: () => void widget.track('route_view', { route: '/novidades' }) });
+    await widget.track('login');
+    await page.waitForChanges();
+    fetchMock.mockImplementationOnce(() => click.promise);
+    nextBody = { communication: null };
+    page.body.querySelector('mnt-button').dispatchEvent(new CustomEvent('buttonClick'));
+    await flush();
+    expect(events()).toEqual(['login']);
+
+    click.resolve(response(null));
+    await flush();
+    expect(events()).toEqual(['login', 'route_view']);
+  });
+
+  it('com token assíncrono, navega só depois que o click sai', async () => {
+    const token = deferred<string>();
+    const tokens = jest.fn().mockResolvedValueOnce('jwt').mockResolvedValueOnce('jwt').mockReturnValueOnce(token.promise);
+    const onAction = jest.fn(() => expect(interactions()).toContain('click'));
+    await createWidget({ token: tokens, onAction }).track('login');
+    await page.waitForChanges();
+    await flush();
+    page.body.querySelector('mnt-button').dispatchEvent(new CustomEvent('buttonClick'));
+    await flush();
+    expect(onAction).not.toHaveBeenCalled();
+
+    token.resolve('jwt');
+    await flush();
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
   it('entrega falhas ao onError sem rejeitar e segue funcionando', async () => {
     const onError = jest.fn();
     const widget = createWidget({ onError });

@@ -98,9 +98,11 @@ widget.destroy();
 - `track` devolve uma Promise que nunca rejeita. Não precisa de `await` nem de `try/catch`.
 - Os eventos são tratados um por vez, então `login` seguido de `route_view` não abre dois pop-ups.
 - Com um pop-up aberto, novos eventos são ignorados e não chegam à node-api.
-- Se o usuário trocar de rota antes da resposta, a comunicação da rota anterior é descartada, sem `view`.
+- Se o usuário trocar de rota antes da resposta, a comunicação da rota anterior é descartada, sem `view`. Por isso, o servidor deve contar a exibição no `view`, nunca no `next`.
 
-O widget registra sozinho as interações: `view` ao exibir, `click` no botão e `dismiss` ao fechar no X ou com Esc. Cada pop-up termina em `click` ou `dismiss`, nunca nos dois.
+O widget registra sozinho as interações: `view` ao exibir, `click` no botão e `dismiss` ao fechar no X ou com Esc. Cada pop-up termina em `click` ou `dismiss`, nunca nos dois. O próximo evento só é enviado depois que esse desfecho chega à node-api.
+
+Em link interno, o widget envia o `click` antes de chamar `onAction`. Com `token` assíncrono, essa espera é de no máximo 1 segundo.
 
 ## Exemplo: Ionic (Angular)
 
@@ -139,6 +141,9 @@ export class CommunicationsService {
     this.routes = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => widget.track('route_view', { route: event.urlAfterRedirects }));
+
+    // A tela atual já navegou antes da inscrição acima.
+    if (this.router.navigated) widget.track('route_view', { route: this.router.url });
   }
 
   /** Chame no logout. */

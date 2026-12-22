@@ -64,8 +64,19 @@ export interface InteractionRequest {
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 const isOptionalText = (value: unknown): boolean => value === undefined || value === null || typeof value === 'string';
 
-export const isExternalUrl = (value: unknown): value is string => typeof value === 'string' && /^https?:\/\//i.test(value);
-const isInternalPath = (value: unknown): value is string => typeof value === 'string' && /^\/(?![/\\])/.test(value);
+/** Origem que o valor teria para o navegador, que remove tab e quebra de linha: `/\t/host` vira outro domínio. */
+const resolveOrigin = (value: string, base?: string): string | null => {
+  try {
+    return new URL(value, base).origin;
+  } catch {
+    return null;
+  }
+};
+
+const LOCAL_ORIGIN = 'https://interno.invalid';
+
+export const isExternalUrl = (value: unknown): value is string => typeof value === 'string' && /^https?:\/\//i.test(value) && resolveOrigin(value) !== null;
+export const isInternalPath = (value: unknown): value is string => typeof value === 'string' && value.startsWith('/') && resolveOrigin(value, LOCAL_ORIGIN) === LOCAL_ORIGIN;
 
 /** Só passa bloco conhecido e bem formado. O resto (tipo novo, HTML em objeto, `javascript:`) é ignorado. */
 export function isRenderableBlock(value: unknown): value is CommunicationBlock {
