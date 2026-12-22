@@ -209,6 +209,47 @@ describe('createCommunicationsWidget', () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
+  it('trocar de rota enquanto o pop-up carrega: ele some sem view e a rota nova é consultada', async () => {
+    const widget = createWidget();
+    await widget.track('route_view', { route: '/a' });
+    nextBody = { communication: null };
+    const second = widget.track('route_view', { route: '/b' });
+    await second;
+    await page.waitForChanges();
+
+    expect(events()).toEqual(['route_view', 'route_view']);
+    expect(interactions()).toEqual([]);
+    expect(popups()).toHaveLength(0);
+  });
+
+  it('evento com pop-up aberto é ignorado, mesmo que ele feche logo depois', async () => {
+    const widget = createWidget();
+    await widget.track('login');
+    await page.waitForChanges();
+    const ignored = widget.track('route_view', { route: '/pedidos' });
+    page.body.querySelector<HTMLButtonElement>('.mnt-communication-popup-close').click();
+    await ignored;
+    await flush();
+
+    expect(events()).toEqual(['login']);
+    expect(interactions()).toEqual(['view', 'dismiss']);
+  });
+
+  it.each([
+    ['com onAction, sem keepalive', { onAction: jest.fn() }, undefined],
+    ['sem onAction, com keepalive', {}, true],
+  ])('click em link interno %s', async (_caso, options, keepalive) => {
+    const assign = jest.fn();
+    Object.defineProperty(window, 'location', { configurable: true, value: { assign } });
+    await createWidget(options).track('login');
+    await page.waitForChanges();
+    page.body.querySelector('mnt-button').dispatchEvent(new CustomEvent('buttonClick'));
+
+    const click = fetchMock.mock.calls.find(([, init]) => JSON.parse(init.body).type === 'click');
+    expect(click[1].keepalive).toBe(keepalive);
+    expect(assign).toHaveBeenCalledTimes(keepalive ? 1 : 0);
+  });
+
   it('entrega falhas ao onError sem rejeitar e segue funcionando', async () => {
     const onError = jest.fn();
     const widget = createWidget({ onError });

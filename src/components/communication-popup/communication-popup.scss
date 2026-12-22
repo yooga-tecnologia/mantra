@@ -60,6 +60,7 @@ $close-button-size: map.get(sizing.$spaces, 'md');
     border: none;
     border-radius: map.get(sizing.$border-radius-map, 'circle');
     background-color: transparent;
+    color: inherit;
     cursor: pointer;
 
     &:hover {

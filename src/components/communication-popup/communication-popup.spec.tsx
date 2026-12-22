@@ -78,6 +78,22 @@ describe('mnt-communication-popup', () => {
     expect(popupDismiss).toHaveBeenCalledTimes(1);
   });
 
+  it('com suporte a dialog, abre como modal', async () => {
+    const { doc } = await newSpecPage({ components: [CommunicationPopup], html: '' });
+    // O DOM de teste não tem `showModal`, então os outros casos passam pelo caminho sem suporte.
+    const prototype = Object.getPrototypeOf(doc.createElement('dialog'));
+    prototype.showModal = jest.fn();
+
+    try {
+      const { root, popupView } = await render();
+      expect(prototype.showModal).toHaveBeenCalledTimes(1);
+      expect(root.querySelector('dialog')).not.toHaveAttribute('open');
+      expect(popupView).toHaveBeenCalledTimes(1);
+    } finally {
+      delete prototype.showModal;
+    }
+  });
+
   it('sem suporte a dialog, Esc também fecha', async () => {
     const { root, popupDismiss } = await render();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));

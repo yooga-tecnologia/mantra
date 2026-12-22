@@ -102,7 +102,9 @@ widget.destroy();
 
 O widget registra sozinho as interações: `view` ao exibir, `click` no botão e `dismiss` ao fechar no X ou com Esc. Cada pop-up termina em `click` ou `dismiss`, nunca nos dois. O próximo evento só é enviado depois que esse desfecho chega à node-api.
 
-Em link interno, o widget envia o `click` antes de chamar `onAction`. Com `token` assíncrono, essa espera é de no máximo 1 segundo.
+Em link interno, o widget envia o `click` antes de chamar `onAction`. Com `token` assíncrono, essa espera é de no máximo 1 segundo. Se o `onAction` recarregar a página em vez de usar o router, o `click` pode se perder.
+
+Em WebView sem `showModal` (iOS anterior ao 15.4), o pop-up aparece sem o fundo escurecido, e a página atrás dele continua clicável.
 
 ## Exemplo: Ionic (Angular)
 

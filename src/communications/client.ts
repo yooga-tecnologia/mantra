@@ -20,7 +20,11 @@ interface PostOptions {
   signal?: AbortSignal;
   /** Chamado assim que a requisição sai, antes da resposta. */
   onSent?: () => void;
+  /** Mantém o envio se a página descarregar. WebView antiga recusa em chamada com preflight, então só peça quando for o caso. */
+  keepalive?: boolean;
 }
+
+const cancelled = () => new Error('chamada cancelada antes do envio');
 
 const isPromise = (value: unknown): value is Promise<TokenValue> => typeof (value as Promise<TokenValue> | null)?.then === 'function';
 
@@ -42,7 +46,7 @@ export class CommunicationsClient {
   }
 
   /** Corpo da resposta, ou `null` se não há token. Com token síncrono, o `fetch` sai antes de esta função devolver o controle. */
-  private async post(path: string, body: NextRequest | InteractionRequest, { signal, onSent }: PostOptions): Promise<string | null> {
+  private async post(path: string, body: NextRequest | InteractionRequest, { signal, onSent, keepalive }: PostOptions): Promise<string | null> {
     const { baseUrl, version } = this.options;
     if (!isExternalUrl(baseUrl)) throw new Error('baseUrl precisa ser a URL http(s) da node-api');
 
@@ -56,10 +60,10 @@ export class CommunicationsClient {
     try {
       const token = this.readToken(controller.signal);
       const jwt = (isPromise(token) ? await token : token)?.trim();
+      if (controller.signal.aborted) throw cancelled();
       if (!jwt) return null;
 
-      const isInteraction = 'type' in body;
-      if (isInteraction) signal?.removeEventListener('abort', abort);
+      if ('type' in body) signal?.removeEventListener('abort', abort);
 
       const request = fetch(`${baseUrl.replace(/\/+$/, '')}${COMMUNICATIONS_PATH}${path}`, {
         method: 'POST',
@@ -69,8 +73,7 @@ export class CommunicationsClient {
           ...(version ? { version } : {}),
         },
         body: JSON.stringify(body),
-        // Só o clique pode navegar para outra página. WebView antiga recusa `keepalive` em chamada com preflight.
-        ...(isInteraction && body.type === 'click' ? { keepalive: true } : {}),
+        ...(keepalive ? { keepalive } : {}),
         // O JWT nunca segue um redirecionamento para outro host.
         redirect: 'error',
         signal: controller.signal,
@@ -88,13 +91,14 @@ export class CommunicationsClient {
   }
 
   private readToken(signal: AbortSignal): TokenValue | Promise<TokenValue> {
-    const cancelled = () => new Error('chamada cancelada antes do envio');
     if (signal.aborted) throw cancelled();
 
     const token = typeof this.options.token === 'function' ? this.options.token() : this.options.token;
     if (!isPromise(token)) return token;
 
     return new Promise((resolve, reject) => {
+      // O próprio callback pode ter feito o logout: o evento já passou.
+      if (signal.aborted) reject(cancelled());
       signal.addEventListener('abort', () => reject(cancelled()));
       token.then(resolve, reject);
     });

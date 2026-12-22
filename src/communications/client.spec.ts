@@ -42,10 +42,10 @@ describe('CommunicationsClient', () => {
     expect(JSON.parse(init.body)).toEqual({ type: 'click', platform: 'ionic' });
   });
 
-  it('usa keepalive só no clique', async () => {
+  it('usa keepalive só quando pedido', async () => {
     const client = createClient();
+    await client.interact(1, 'click', { keepalive: true });
     await client.interact(1, 'click');
-    await client.interact(1, 'view');
     await client.next('login', {});
 
     expect(fetchMock.mock.calls.map(([, init]) => init.keepalive)).toEqual([true, undefined, undefined]);
@@ -82,6 +82,17 @@ describe('CommunicationsClient', () => {
 
   it('não chama a node-api sem token', async () => {
     expect(await createClient({ token: () => null }).next('login', {})).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('logout dentro do callback do token não deixa a chamada pendente', async () => {
+    const controller = new AbortController();
+    const token = () => {
+      controller.abort();
+      return new Promise<string>(() => undefined);
+    };
+
+    await expect(createClient({ token }).next('login', {}, controller.signal)).rejects.toThrow('cancelada');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
