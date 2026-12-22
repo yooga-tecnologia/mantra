@@ -121,4 +121,16 @@ $close-button-size: map.get(sizing.$spaces, 'md');
     margin: 0 auto;
     border-radius: map.get(sizing.$border-radius-map, 'medium');
   }
+
+  // O `mnt-button` tem altura fixa e não quebra linha; aqui o rótulo pode ter até 300 caracteres.
+  .#{$component-prefix}-button button {
+    height: auto;
+    min-height: 48px;
+
+    span {
+      min-width: 0;
+      text-wrap: wrap;
+      white-space: normal;
+    }
+  }
 }
