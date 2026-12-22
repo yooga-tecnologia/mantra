@@ -1,6 +1,6 @@
 {
   "name": "@yooga-tecnologia/mantra",
-  "version": "3.0.6",
+  "version": "3.1.0",
   "description": "Biblioteca de componentes web desenvolvida com StencilJS para criar interfaces reutilizáveis e performáticas em diferentes frameworks e projetos.",
   "main": "dist/index.cjs.js",
   "module": "dist/index.js",
@@ -16,7 +16,13 @@
     "./loader": {
       "import": "./loader/index.js",
       "require": "./loader/index.cjs"
-    }
+    },
+    "./communications": {
+      "types": "./communications/index.d.ts",
+      "import": "./communications/index.js",
+      "require": "./communications/index.umd.js"
+    },
+    "./communications/index.umd.js": "./communications/index.umd.js"
   },
   "style": "dist/mantra/mantra.css",
   "repository": {
@@ -28,11 +34,14 @@
   },
   "files": [
     "dist/",
-    "loader/"
+    "loader/",
+    "communications/**"
   ],
   "scripts": {
     "dev": "concurrently \"npm:build --watch\" \"npm:storybook\"",
     "build": "stencil build",
+    "postbuild": "npm run build:communications",
+    "build:communications": "vite build --config vite.communications.config.mjs",
     "start": "stencil build --dev --watch --serve",
     "test": "stencil test --spec --coverage",
     "test.watch": "stencil test --spec  --watchAll",
@@ -42,7 +51,7 @@
     "prestorybook": "[ -d dist/components ] || npm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "npm run build && storybook build",
-    "cache-clear": "rm -rf ./node_modules ./dist/ ./.stencil/ ./storybook-static/ ./www ./loader/",
+    "cache-clear": "rm -rf ./node_modules ./dist/ ./.stencil/ ./storybook-static/ ./www ./loader/ ./communications/",
     "version:patch": "npm version patch --no-git-tag-version",
     "version:minor": "npm version minor --no-git-tag-version",
     "version:major": "npm version major --no-git-tag-version",

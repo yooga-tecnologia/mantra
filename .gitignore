@@ -1,6 +1,7 @@
 dist/
 www/
 loader/
+/communications/
 
 storybook-static/
 *storybook.log
