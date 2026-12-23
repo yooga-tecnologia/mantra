@@ -23,24 +23,21 @@ const render = async (html: string) => {
       ></mnt-communication-popup>
     ),
   });
-  const element = page.root.querySelector<HTMLElement>('.mnt-communication-popup-html');
+  const element = page.root.querySelector<HTMLElement>('.mnt-communication-popup-html > div');
 
   /** O DOM simulado não cruza a shadow root: o caminho do clique é montado à mão. */
-  const click = (...path: unknown[]) => {
-    const event = Object.assign(new Event('click', { cancelable: true }), { composedPath: () => [...path, element] });
-    element.dispatchEvent(event);
-    return event;
-  };
-  const link = (href?: string, tagName = 'A') => ({ tagName, getAttribute: () => href ?? null });
+  const click = (...path: unknown[]) => element.dispatchEvent(Object.assign(new Event('click'), { composedPath: () => [...path, element] }));
+  const press = (key: string, ...path: unknown[]) => element.dispatchEvent(Object.assign(new Event('keydown'), { key, composedPath: () => [...path, element] }));
+  const link = (url: string) => ({ tagName: 'A', getAttribute: (name: string) => (name === 'data-href' ? url : null) });
 
-  return { popupAction, popupDismiss, element, click, link, dialog: page.root.querySelector('dialog') };
+  return { popupAction, popupDismiss, element, click, press, link, dialog: page.root.querySelector('dialog') };
 };
 
 describe('bloco html', () => {
   beforeEach(() => (purify.isSupported = true));
 
   // A shadow root simulada não interpreta `innerHTML`, então o teste olha o texto atribuído.
-  const fakeHost = () => ({ shadowRoot: { innerHTML: 'anterior' } }) as unknown as HTMLElement;
+  const fakeHost = () => ({ shadowRoot: { innerHTML: 'anterior', querySelectorAll: () => [] } }) as unknown as HTMLElement;
 
   it('exibe só o que o DOMPurify devolve, dentro da shadow root', () => {
     const host = fakeHost();
@@ -67,20 +64,19 @@ describe('bloco html', () => {
 
   it.each([['https://yooga.com.br/a'], ['/pedidos']])('link %s emite popupAction uma vez e fecha', async (url) => {
     const { click, link, popupAction, popupDismiss, dialog } = await render('x');
-    const event = click({ tagName: 'IMG' }, link(url));
+    click({ tagName: 'IMG' }, link(url));
     click(link(url));
 
-    expect(event.defaultPrevented).toBe(true);
     expect(popupAction).toHaveBeenCalledTimes(1);
     expect(popupAction.mock.calls[0][0].detail).toEqual({ url });
     expect(popupDismiss).not.toHaveBeenCalled();
     expect(dialog).not.toHaveAttribute('open');
   });
 
-  it.each([['mailto:a@b.com'], ['#topo'], ['//evil.com'], ['javascript:alert(1)'], [undefined]])('link %s não navega nem fecha', async (url) => {
+  it.each([['mailto:a@b.com'], ['#topo'], ['//evil.com'], ['javascript:alert(1)'], ['']])('link %s não navega nem fecha', async (url) => {
     const { click, link, popupAction, dialog } = await render('x');
 
-    expect(click(link(url)).defaultPrevented).toBe(true);
+    click(link(url));
     expect(popupAction).not.toHaveBeenCalled();
     expect(dialog).toHaveAttribute('open');
   });
@@ -88,7 +84,29 @@ describe('bloco html', () => {
   it('clique fora de link não faz nada', async () => {
     const { click, popupAction } = await render('x');
 
-    expect(click({ tagName: 'P' }).defaultPrevented).toBe(false);
+    click({ tagName: 'P' });
     expect(popupAction).not.toHaveBeenCalled();
+  });
+
+  it('Enter aciona o link, e outra tecla não', async () => {
+    const { press, link, popupAction } = await render('x');
+
+    press('a', link('/pedidos'));
+    expect(popupAction).not.toHaveBeenCalled();
+    press('Enter', link('/pedidos'));
+    expect(popupAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('tira o endereço nativo dos links, sem espaços sobrando', () => {
+    const attributes = new Map([['href', ' /vendas ']]);
+    const link = {
+      getAttribute: (name: string) => attributes.get(name) ?? null,
+      setAttribute: (name: string, value: string) => attributes.set(name, value),
+      removeAttribute: (name: string) => attributes.delete(name),
+    };
+    renderHtml({ shadowRoot: { querySelectorAll: () => [link] } } as unknown as HTMLElement, 'x');
+
+    expect(attributes.has('href')).toBe(false);
+    expect(attributes.get('data-href')).toBe('/vendas');
   });
 });

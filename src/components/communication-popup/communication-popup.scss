@@ -122,7 +122,8 @@ $close-button-size: map.get(sizing.$spaces, 'md');
     border-radius: map.get(sizing.$border-radius-map, 'medium');
   }
 
-  // `transform` e `overflow` prendem no pop-up o que o HTML posicionar com `position: fixed`.
+  // Prende no pop-up o que o HTML posicionar com `position: fixed`. Fica por fora da shadow root,
+  // senão o CSS do bloco desligaria isto com `:host`.
   &-html {
     overflow: auto;
     transform: translateZ(0);

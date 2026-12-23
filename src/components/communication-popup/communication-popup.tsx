@@ -3,7 +3,7 @@ import { Component, Event, EventEmitter, Host, Prop, h } from '@stencil/core';
 import { isExternalUrl, isInternalPath, isRenderableBlock } from '../../communications/contract';
 import type { CommunicationBlock } from '../../communications/contract';
 import { setComponentClass } from '../../utils/utils';
-import { clickedHref, renderHtml } from './render-html';
+import { linkUrl, renderHtml } from './render-html';
 import type { CommunicationPopupActionDetail, CommunicationPopupProps } from './communication-popup.types';
 
 const popupClass = (element?: string) => setComponentClass('communication-popup', element);
@@ -65,12 +65,13 @@ export class CommunicationPopup {
   };
 
   /** O link do HTML segue o caminho do botão: conta o clique, fecha o pop-up e quem navega é o app. */
-  private handleHtmlClick = (event: MouseEvent) => {
-    const url = clickedHref(event);
-    if (url === null) return;
-
-    event.preventDefault();
+  private handleHtmlLink = (event: Event) => {
+    const url = linkUrl(event);
     if (isExternalUrl(url) || isInternalPath(url)) this.finish(() => this.popupAction.emit({ url }));
+  };
+
+  private handleHtmlKey = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') this.handleHtmlLink(event);
   };
 
   private renderBlock(block: CommunicationBlock) {
@@ -113,11 +114,13 @@ export class CommunicationPopup {
         );
       case 'html':
         return (
-          <div
-            class={popupClass('html')}
-            ref={(element) => element && renderHtml(element, block.html)}
-            onClick={this.handleHtmlClick}
-          ></div>
+          <div class={popupClass('html')}>
+            <div
+              ref={(element) => element && renderHtml(element, block.html)}
+              onClick={this.handleHtmlLink}
+              onKeyDown={this.handleHtmlKey}
+            ></div>
+          </div>
         );
     }
   }
