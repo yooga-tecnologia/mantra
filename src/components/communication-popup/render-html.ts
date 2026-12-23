@@ -17,7 +17,8 @@ const BASE_STYLE = '<style>img,video{max-width:100%;height:auto}a{color:#06c;tex
  */
 function disarmLinks(root: ShadowRoot): void {
   root.querySelectorAll('a, area').forEach((link) => {
-    link.setAttribute('data-href', (link.getAttribute('href') ?? '').trim());
+    // `xlink:href` é a forma antiga do link dentro de SVG.
+    link.setAttribute('data-href', (link.getAttribute('href') ?? link.getAttribute('xlink:href') ?? '').trim());
     link.setAttribute('role', 'link');
     link.setAttribute('tabindex', '0');
     link.removeAttribute('href');

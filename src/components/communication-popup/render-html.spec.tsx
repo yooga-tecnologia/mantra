@@ -97,16 +97,16 @@ describe('bloco html', () => {
     expect(popupAction).toHaveBeenCalledTimes(1);
   });
 
-  it('tira o endereço nativo dos links, sem espaços sobrando', () => {
-    const attributes = new Map([['href', ' /vendas ']]);
+  it.each(['href', 'xlink:href'])('troca %s por data-href, sem espaços sobrando', (name) => {
+    const attributes = new Map([[name, ' /vendas ']]);
     const link = {
-      getAttribute: (name: string) => attributes.get(name) ?? null,
-      setAttribute: (name: string, value: string) => attributes.set(name, value),
-      removeAttribute: (name: string) => attributes.delete(name),
+      getAttribute: (key: string) => attributes.get(key) ?? null,
+      setAttribute: (key: string, value: string) => attributes.set(key, value),
+      removeAttribute: (key: string) => attributes.delete(key),
     };
     renderHtml({ shadowRoot: { querySelectorAll: () => [link] } } as unknown as HTMLElement, 'x');
 
-    expect(attributes.has('href')).toBe(false);
+    expect(attributes.has(name)).toBe(false);
     expect(attributes.get('data-href')).toBe('/vendas');
   });
 });
