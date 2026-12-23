@@ -7,7 +7,7 @@ import eslintPluginPrettier from 'eslint-plugin-prettier';
 
 export default [
   {
-    ignores: ['node_modules', 'dist', 'coverage', 'www', '.storybook', 'loader', 'build', 'storybook-static'],
+    ignores: ['node_modules', 'dist', 'coverage', 'www', '.storybook', 'loader', 'communications', 'build', 'storybook-static'],
   }, {
     files: ['**/*.{js,ts,tsx,jsx}'],
     languageOptions: {

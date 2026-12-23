@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-03-12T20:31:17",
+  "timestamp": "2026-12-22T13:57:13",
   "compiler": {
     "name": "@stencil/core",
     "version": "4.42.0",
@@ -1043,13 +1043,18 @@
         }
       ],
       "states": [],
-      "dependents": [],
+      "dependents": [
+        "mnt-communication-popup"
+      ],
       "dependencies": [
         "mnt-icon"
       ],
       "dependencyGraph": {
         "mnt-button": [
           "mnt-icon"
+        ],
+        "mnt-communication-popup": [
+          "mnt-button"
         ]
       }
     },
@@ -1539,11 +1544,164 @@
       }
     },
     {
+      "filePath": "src/components/communication-popup/communication-popup.tsx",
+      "encapsulation": "none",
+      "tag": "mnt-communication-popup",
+      "readme": "# mnt-communication-popup\n\n\n",
+      "docs": "",
+      "docsTags": [],
+      "usage": {},
+      "props": [
+        {
+          "name": "blocks",
+          "type": "CommunicationBlock[]",
+          "complexType": {
+            "original": "CommunicationPopupProps['blocks']",
+            "resolved": "CommunicationBlock[]",
+            "references": {
+              "CommunicationPopupProps": {
+                "location": "import",
+                "path": "./communication-popup.types",
+                "id": "src/components/communication-popup/communication-popup.types.ts::CommunicationPopupProps",
+                "referenceLocation": "CommunicationPopupProps"
+              }
+            }
+          },
+          "mutable": false,
+          "reflectToAttr": false,
+          "docs": "Blocos JSON. Bloco desconhecido ou malformado é ignorado.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "[]"
+            }
+          ],
+          "default": "[]",
+          "values": [
+            {
+              "type": "CommunicationBlock[]"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "template",
+          "type": "string",
+          "complexType": {
+            "original": "CommunicationPopupProps['template']",
+            "resolved": "string",
+            "references": {
+              "CommunicationPopupProps": {
+                "location": "import",
+                "path": "./communication-popup.types",
+                "id": "src/components/communication-popup/communication-popup.types.ts::CommunicationPopupProps",
+                "referenceLocation": "CommunicationPopupProps"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "template",
+          "reflectToAttr": false,
+          "docs": "Template da comunicação. O MVP tem um layout só: o nome vira `data-template` e um template desconhecido usa o mesmo layout.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "''"
+            }
+          ],
+          "default": "''",
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [
+        {
+          "event": "popupAction",
+          "detail": "CommunicationPopupActionDetail",
+          "bubbles": true,
+          "complexType": {
+            "original": "CommunicationPopupActionDetail",
+            "resolved": "CommunicationPopupActionDetail",
+            "references": {
+              "CommunicationPopupActionDetail": {
+                "location": "import",
+                "path": "./communication-popup.types",
+                "id": "src/components/communication-popup/communication-popup.types.ts::CommunicationPopupActionDetail",
+                "referenceLocation": "CommunicationPopupActionDetail"
+              }
+            }
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "O usuário clicou em um bloco de botão ou em um link do HTML.",
+          "docsTags": []
+        },
+        {
+          "event": "popupDismiss",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "O usuário fechou sem clicar em um botão do conteúdo.",
+          "docsTags": []
+        },
+        {
+          "event": "popupView",
+          "detail": "void",
+          "bubbles": true,
+          "complexType": {
+            "original": "void",
+            "resolved": "void",
+            "references": {}
+          },
+          "cancelable": true,
+          "composed": true,
+          "docs": "O pop-up foi exibido.",
+          "docsTags": []
+        }
+      ],
+      "listeners": [],
+      "styles": [],
+      "slots": [],
+      "parts": [],
+      "states": [],
+      "dependents": [],
+      "dependencies": [
+        "mnt-button",
+        "mnt-icon"
+      ],
+      "dependencyGraph": {
+        "mnt-communication-popup": [
+          "mnt-button",
+          "mnt-icon"
+        ],
+        "mnt-button": [
+          "mnt-icon"
+        ]
+      }
+    },
+    {
       "filePath": "src/components/date-picker/date-picker.tsx",
       "encapsulation": "none",
       "tag": "mnt-date-picker",
-      "readme": "# mnt-date-picker\n\nComponente de seleção de datas com suporte a modo single (data única) e range (intervalo de datas).\n\n## Uso Básico\n\n```html\n<!-- Modo Single -->\n<mnt-date-picker\n  mode=\"single\"\n  (onDateSelected)=\"handleDateSelected($event)\"\n></mnt-date-picker>\n\n<!-- Modo Range -->\n<mnt-date-picker\n  mode=\"range\"\n  (onDateSelected)=\"handleRangeSelected($event)\"\n></mnt-date-picker>\n```\n\n## Angular\n\n```typescript\n// Template\n<mnt-date-picker\n  [mode]=\"'single'\"\n  [selectedDate]=\"selectedDate\"\n  [minDate]=\"minDate\"\n  (onDateSelected)=\"handleDateSelected($event)\"\n  (onCancel)=\"handleCancel()\"\n></mnt-date-picker>\n\n// Component\nexport class MyComponent {\n  selectedDate: Date | null = null;\n  minDate = new Date();\n\n  handleDateSelected(event: any): void {\n    console.log('Data selecionada:', event.detail.date);\n    console.log('Formatada:', event.detail.formattedDate);\n    this.selectedDate = event.detail.date;\n  }\n\n  handleCancel(): void {\n    console.log('Seleção cancelada');\n  }\n}\n```\n\n## Eventos\n\n- `onDateSelected`: Emitido quando uma data (ou range) é selecionada\n- `onCancel`: Emitido quando o usuário cancela a seleção\n- `onMonthChange`: Emitido quando o usuário navega entre meses\n\n## Métodos Públicos\n\n- `getSelectedDate()`: Retorna a data ou range selecionado\n- `setSelectedDate(date)`: Define a data selecionada (modo single)\n- `setSelectedRange(range)`: Define o range selecionado (modo range)\n- `clearSelection()`: Limpa a seleção\n\n## Props\n\n| Prop | Tipo | Padrão | Descrição |\n|------|------|--------|-----------|\n| `mode` | `'single' \\| 'range'` | `'single'` | Modo de seleção |\n| `selectedDate` | `Date \\| string` | `null` | Data selecionada (modo single) |\n| `selectedRange` | `DateRange` | `null` | Range selecionado (modo range) |\n| `minDate` | `Date \\| string` | `null` | Data mínima selecionável |\n| `maxDate` | `Date \\| string` | `null` | Data máxima selecionável |\n| `locale` | `string` | `'pt-BR'` | Locale para formatação |\n| `disabled` | `boolean` | `false` | Se está desabilitado |\n| `required` | `boolean` | `false` | Se é obrigatório |\n| `disablePastDates` | `boolean` | `false` | Desabilita seleção de datas passadas |\n\n## Exemplos Práticos\n\n### Desabilitar Datas Passadas\n\n```html\n<!-- Ideal para agendamentos e reservas -->\n<mnt-date-picker\n  mode=\"single\"\n  disable-past-dates\n  (onDateSelected)=\"handleDateSelected($event)\"\n></mnt-date-picker>\n```\n\n### Range com Data Mínima\n\n```html\n<!-- Período a partir de hoje -->\n<mnt-date-picker\n  mode=\"range\"\n  disable-past-dates\n  (onDateSelected)=\"handleRangeSelected($event)\"\n></mnt-date-picker>\n```\n",
-      "docs": "Componente de seleção de datas com suporte a modo single (data única) e range (intervalo de datas).",
+      "readme": "# mnt-date-picker\n\n\n",
+      "docs": "",
       "docsTags": [],
       "usage": {},
       "props": [
@@ -3649,6 +3807,7 @@
         "mnt-button",
         "mnt-button-icon",
         "mnt-checkbox",
+        "mnt-communication-popup",
         "mnt-field-date",
         "mnt-field-text",
         "mnt-filter-search",
@@ -3672,6 +3831,9 @@
           "mnt-icon"
         ],
         "mnt-checkbox": [
+          "mnt-icon"
+        ],
+        "mnt-communication-popup": [
           "mnt-icon"
         ],
         "mnt-field-date": [
@@ -5760,6 +5922,16 @@
     }
   ],
   "typeLibrary": {
+    "src/components/communication-popup/communication-popup.types.ts::CommunicationPopupProps": {
+      "declaration": "{\n    [P in K]: T[P];\n}",
+      "docstring": "",
+      "path": "src/components/communication-popup/communication-popup.types.ts"
+    },
+    "src/components/communication-popup/communication-popup.types.ts::CommunicationPopupActionDetail": {
+      "declaration": "export interface CommunicationPopupActionDetail {\n  url?: string;\n}",
+      "docstring": "",
+      "path": "src/components/communication-popup/communication-popup.types.ts"
+    },
     "src/components/badge/badge.types.ts::BadgeBaseProps": {
       "declaration": "export interface BadgeBaseProps {\n  label: string;\n  icon?: ExtendedIconName;\n  size?: SizeVariants;\n  color?: ThemePalette;\n  tone?: ColorTone;\n  disabled?: boolean;\n}",
       "docstring": "",

@@ -50,6 +50,10 @@ Para mais detalhes sobre cada componente e suas propriedades, consulte a documen
 
 📚 [Mantra UI Storybook](https://yooga-tecnologia.github.io/mantra/storybook-static/)
 
+### Central de Comunicações
+
+O widget de pop-ups da Yooga sai neste pacote, em `@yooga-tecnologia/mantra/communications`. Veja o [guia de integração](./docs/central-de-comunicacoes.md).
+
 ## 📜 Scripts Disponíveis
 
 ### Desenvolvimento e Testes

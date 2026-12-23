@@ -9,6 +9,7 @@ import { BadgeBaseProps } from "./components/badge/badge.types";
 import { BrandProps } from "./components/brand/brand.types";
 import { ButtonIconProps, ButtonProps } from "./components/button/button.types";
 import { CheckboxBaseProps } from "./components/checkbox/checkbox.types";
+import { CommunicationPopupActionDetail, CommunicationPopupProps } from "./components/communication-popup/communication-popup.types";
 import { DatePickerMode, DateRange, DateSelectedEventDetail, MonthYear } from "./components/date-picker/date-picker.types";
 import { FieldDateProps } from "./components/field-date/field-date.types";
 import { FieldNumberVariant } from "./components/field-number/field-number.types";
@@ -30,6 +31,7 @@ export { BadgeBaseProps } from "./components/badge/badge.types";
 export { BrandProps } from "./components/brand/brand.types";
 export { ButtonIconProps, ButtonProps } from "./components/button/button.types";
 export { CheckboxBaseProps } from "./components/checkbox/checkbox.types";
+export { CommunicationPopupActionDetail, CommunicationPopupProps } from "./components/communication-popup/communication-popup.types";
 export { DatePickerMode, DateRange, DateSelectedEventDetail, MonthYear } from "./components/date-picker/date-picker.types";
 export { FieldDateProps } from "./components/field-date/field-date.types";
 export { FieldNumberVariant } from "./components/field-number/field-number.types";
@@ -149,6 +151,18 @@ export namespace Components {
           * @default 'check'
          */
         "variant"?: CheckboxBaseProps['variant'];
+    }
+    interface MntCommunicationPopup {
+        /**
+          * Blocos JSON. Bloco desconhecido ou malformado é ignorado.
+          * @default []
+         */
+        "blocks": CommunicationPopupProps['blocks'];
+        /**
+          * Template da comunicação. O MVP tem um layout só: o nome vira `data-template` e um template desconhecido usa o mesmo layout.
+          * @default ''
+         */
+        "template": CommunicationPopupProps['template'];
     }
     interface MntDatePicker {
         /**
@@ -454,6 +468,10 @@ export interface MntCheckboxCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMntCheckboxElement;
 }
+export interface MntCommunicationPopupCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMntCommunicationPopupElement;
+}
 export interface MntDatePickerCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMntDatePickerElement;
@@ -559,6 +577,25 @@ declare global {
     var HTMLMntCheckboxElement: {
         prototype: HTMLMntCheckboxElement;
         new (): HTMLMntCheckboxElement;
+    };
+    interface HTMLMntCommunicationPopupElementEventMap {
+        "popupView": void;
+        "popupDismiss": void;
+        "popupAction": CommunicationPopupActionDetail;
+    }
+    interface HTMLMntCommunicationPopupElement extends Components.MntCommunicationPopup, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMntCommunicationPopupElementEventMap>(type: K, listener: (this: HTMLMntCommunicationPopupElement, ev: MntCommunicationPopupCustomEvent<HTMLMntCommunicationPopupElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMntCommunicationPopupElementEventMap>(type: K, listener: (this: HTMLMntCommunicationPopupElement, ev: MntCommunicationPopupCustomEvent<HTMLMntCommunicationPopupElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMntCommunicationPopupElement: {
+        prototype: HTMLMntCommunicationPopupElement;
+        new (): HTMLMntCommunicationPopupElement;
     };
     interface HTMLMntDatePickerElementEventMap {
         "datePickerSelected": DateSelectedEventDetail;
@@ -774,6 +811,7 @@ declare global {
         "mnt-button": HTMLMntButtonElement;
         "mnt-button-icon": HTMLMntButtonIconElement;
         "mnt-checkbox": HTMLMntCheckboxElement;
+        "mnt-communication-popup": HTMLMntCommunicationPopupElement;
         "mnt-date-picker": HTMLMntDatePickerElement;
         "mnt-field-date": HTMLMntFieldDateElement;
         "mnt-field-number": HTMLMntFieldNumberElement;
@@ -900,6 +938,30 @@ declare namespace LocalJSX {
           * @default 'check'
          */
         "variant"?: CheckboxBaseProps['variant'];
+    }
+    interface MntCommunicationPopup {
+        /**
+          * Blocos JSON. Bloco desconhecido ou malformado é ignorado.
+          * @default []
+         */
+        "blocks"?: CommunicationPopupProps['blocks'];
+        /**
+          * O usuário clicou em um bloco de botão ou em um link do HTML.
+         */
+        "onPopupAction"?: (event: MntCommunicationPopupCustomEvent<CommunicationPopupActionDetail>) => void;
+        /**
+          * O usuário fechou sem clicar em um botão do conteúdo.
+         */
+        "onPopupDismiss"?: (event: MntCommunicationPopupCustomEvent<void>) => void;
+        /**
+          * O pop-up foi exibido.
+         */
+        "onPopupView"?: (event: MntCommunicationPopupCustomEvent<void>) => void;
+        /**
+          * Template da comunicação. O MVP tem um layout só: o nome vira `data-template` e um template desconhecido usa o mesmo layout.
+          * @default ''
+         */
+        "template"?: CommunicationPopupProps['template'];
     }
     interface MntDatePicker {
         /**
@@ -1292,6 +1354,9 @@ declare namespace LocalJSX {
         "checked": boolean;
         "value": string;
     }
+    interface MntCommunicationPopupAttributes {
+        "template": CommunicationPopupProps['template'];
+    }
     interface MntDatePickerAttributes {
         "mode": DatePickerMode;
         "selectedDate": Date | string | null;
@@ -1431,6 +1496,7 @@ declare namespace LocalJSX {
         "mnt-button": Omit<MntButton, keyof MntButtonAttributes> & { [K in keyof MntButton & keyof MntButtonAttributes]?: MntButton[K] } & { [K in keyof MntButton & keyof MntButtonAttributes as `attr:${K}`]?: MntButtonAttributes[K] } & { [K in keyof MntButton & keyof MntButtonAttributes as `prop:${K}`]?: MntButton[K] };
         "mnt-button-icon": Omit<MntButtonIcon, keyof MntButtonIconAttributes> & { [K in keyof MntButtonIcon & keyof MntButtonIconAttributes]?: MntButtonIcon[K] } & { [K in keyof MntButtonIcon & keyof MntButtonIconAttributes as `attr:${K}`]?: MntButtonIconAttributes[K] } & { [K in keyof MntButtonIcon & keyof MntButtonIconAttributes as `prop:${K}`]?: MntButtonIcon[K] };
         "mnt-checkbox": Omit<MntCheckbox, keyof MntCheckboxAttributes> & { [K in keyof MntCheckbox & keyof MntCheckboxAttributes]?: MntCheckbox[K] } & { [K in keyof MntCheckbox & keyof MntCheckboxAttributes as `attr:${K}`]?: MntCheckboxAttributes[K] } & { [K in keyof MntCheckbox & keyof MntCheckboxAttributes as `prop:${K}`]?: MntCheckbox[K] };
+        "mnt-communication-popup": Omit<MntCommunicationPopup, keyof MntCommunicationPopupAttributes> & { [K in keyof MntCommunicationPopup & keyof MntCommunicationPopupAttributes]?: MntCommunicationPopup[K] } & { [K in keyof MntCommunicationPopup & keyof MntCommunicationPopupAttributes as `attr:${K}`]?: MntCommunicationPopupAttributes[K] } & { [K in keyof MntCommunicationPopup & keyof MntCommunicationPopupAttributes as `prop:${K}`]?: MntCommunicationPopup[K] };
         "mnt-date-picker": Omit<MntDatePicker, keyof MntDatePickerAttributes> & { [K in keyof MntDatePicker & keyof MntDatePickerAttributes]?: MntDatePicker[K] } & { [K in keyof MntDatePicker & keyof MntDatePickerAttributes as `attr:${K}`]?: MntDatePickerAttributes[K] } & { [K in keyof MntDatePicker & keyof MntDatePickerAttributes as `prop:${K}`]?: MntDatePicker[K] };
         "mnt-field-date": Omit<MntFieldDate, keyof MntFieldDateAttributes> & { [K in keyof MntFieldDate & keyof MntFieldDateAttributes]?: MntFieldDate[K] } & { [K in keyof MntFieldDate & keyof MntFieldDateAttributes as `attr:${K}`]?: MntFieldDateAttributes[K] } & { [K in keyof MntFieldDate & keyof MntFieldDateAttributes as `prop:${K}`]?: MntFieldDate[K] };
         "mnt-field-number": Omit<MntFieldNumber, keyof MntFieldNumberAttributes> & { [K in keyof MntFieldNumber & keyof MntFieldNumberAttributes]?: MntFieldNumber[K] } & { [K in keyof MntFieldNumber & keyof MntFieldNumberAttributes as `attr:${K}`]?: MntFieldNumberAttributes[K] } & { [K in keyof MntFieldNumber & keyof MntFieldNumberAttributes as `prop:${K}`]?: MntFieldNumber[K] } & OneOf<"inputName", MntFieldNumber["inputName"]>;
@@ -1460,6 +1526,7 @@ declare module "@stencil/core" {
             "mnt-button": LocalJSX.IntrinsicElements["mnt-button"] & JSXBase.HTMLAttributes<HTMLMntButtonElement>;
             "mnt-button-icon": LocalJSX.IntrinsicElements["mnt-button-icon"] & JSXBase.HTMLAttributes<HTMLMntButtonIconElement>;
             "mnt-checkbox": LocalJSX.IntrinsicElements["mnt-checkbox"] & JSXBase.HTMLAttributes<HTMLMntCheckboxElement>;
+            "mnt-communication-popup": LocalJSX.IntrinsicElements["mnt-communication-popup"] & JSXBase.HTMLAttributes<HTMLMntCommunicationPopupElement>;
             "mnt-date-picker": LocalJSX.IntrinsicElements["mnt-date-picker"] & JSXBase.HTMLAttributes<HTMLMntDatePickerElement>;
             "mnt-field-date": LocalJSX.IntrinsicElements["mnt-field-date"] & JSXBase.HTMLAttributes<HTMLMntFieldDateElement>;
             "mnt-field-number": LocalJSX.IntrinsicElements["mnt-field-number"] & JSXBase.HTMLAttributes<HTMLMntFieldNumberElement>;
