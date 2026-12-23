@@ -1644,7 +1644,7 @@
           },
           "cancelable": true,
           "composed": true,
-          "docs": "O usuário clicou em um bloco de botão.",
+          "docs": "O usuário clicou em um bloco de botão ou em um link do HTML.",
           "docsTags": []
         },
         {

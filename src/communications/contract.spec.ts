@@ -9,6 +9,7 @@ describe('contrato da Central de Comunicações', () => {
     [{ type: 'button', label: 'Entendi' }],
     [{ type: 'button', label: 'Ver', url: 'https://yooga.com.br' }],
     [{ type: 'button', label: 'Ver', url: '/pedidos' }],
+    [{ type: 'html', html: '<b>oi</b>' }],
   ])('aceita %j', (block) => {
     expect(isRenderableBlock(block)).toBe(true);
   });
@@ -16,7 +17,8 @@ describe('contrato da Central de Comunicações', () => {
   it.each([
     [null],
     ['<b>oi</b>'],
-    [{ type: 'html', html: '<b>oi</b>' }],
+    [{ type: 'html', html: ' ' }],
+    [{ type: 'html', html: { $tag$: 'iframe' } }],
     [{ type: 'text', text: { $tag$: 'iframe' } }],
     [{ type: 'text', text: ' ' }],
     [{ type: 'list', items: [] }],

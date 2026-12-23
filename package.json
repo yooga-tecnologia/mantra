@@ -87,5 +87,8 @@
     "typescript": "^5.8.2",
     "vite": "^5.4.11"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "dompurify": "^3.5.2"
+  }
 }

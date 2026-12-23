@@ -15,11 +15,11 @@
 
 ## Events
 
-| Event          | Description                                          | Type                                          |
-| -------------- | ---------------------------------------------------- | --------------------------------------------- |
-| `popupAction`  | O usuário clicou em um bloco de botão.               | `CustomEvent<CommunicationPopupActionDetail>` |
-| `popupDismiss` | O usuário fechou sem clicar em um botão do conteúdo. | `CustomEvent<void>`                           |
-| `popupView`    | O pop-up foi exibido.                                | `CustomEvent<void>`                           |
+| Event          | Description                                                  | Type                                          |
+| -------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| `popupAction`  | O usuário clicou em um bloco de botão ou em um link do HTML. | `CustomEvent<CommunicationPopupActionDetail>` |
+| `popupDismiss` | O usuário fechou sem clicar em um botão do conteúdo.         | `CustomEvent<void>`                           |
+| `popupView`    | O pop-up foi exibido.                                        | `CustomEvent<void>`                           |
 
 
 ## Dependencies

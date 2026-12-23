@@ -1,8 +1,9 @@
 import { Component, Event, EventEmitter, Host, Prop, h } from '@stencil/core';
 
-import { isRenderableBlock } from '../../communications/contract';
+import { isExternalUrl, isInternalPath, isRenderableBlock } from '../../communications/contract';
 import type { CommunicationBlock } from '../../communications/contract';
 import { setComponentClass } from '../../utils/utils';
+import { clickedHref, renderHtml } from './render-html';
 import type { CommunicationPopupActionDetail, CommunicationPopupProps } from './communication-popup.types';
 
 const popupClass = (element?: string) => setComponentClass('communication-popup', element);
@@ -22,7 +23,7 @@ export class CommunicationPopup {
   @Event() popupView: EventEmitter<void>;
   /** O usuário fechou sem clicar em um botão do conteúdo. */
   @Event() popupDismiss: EventEmitter<void>;
-  /** O usuário clicou em um bloco de botão. */
+  /** O usuário clicou em um bloco de botão ou em um link do HTML. */
   @Event() popupAction: EventEmitter<CommunicationPopupActionDetail>;
 
   private dialog?: HTMLDialogElement;
@@ -63,6 +64,15 @@ export class CommunicationPopup {
     if (event.key === 'Escape') this.handleDismiss();
   };
 
+  /** O link do HTML segue o caminho do botão: conta o clique, fecha o pop-up e quem navega é o app. */
+  private handleHtmlClick = (event: MouseEvent) => {
+    const url = clickedHref(event);
+    if (url === null) return;
+
+    event.preventDefault();
+    if (isExternalUrl(url) || isInternalPath(url)) this.finish(() => this.popupAction.emit({ url }));
+  };
+
   private renderBlock(block: CommunicationBlock) {
     switch (block.type) {
       case 'text':
@@ -100,6 +110,14 @@ export class CommunicationPopup {
             fullWidth={true}
             onButtonClick={() => this.finish(() => this.popupAction.emit({ url: block.url ?? undefined }))}
           ></mnt-button>
+        );
+      case 'html':
+        return (
+          <div
+            class={popupClass('html')}
+            ref={(element) => element && renderHtml(element, block.html)}
+            onClick={this.handleHtmlClick}
+          ></div>
         );
     }
   }

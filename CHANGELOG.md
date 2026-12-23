@@ -10,7 +10,7 @@ eção de event handlers
 ### 🚀 Adicionado
 
 - **Central de Comunicações**: widget único em `@yooga-tecnologia/mantra/communications` (ESM e UMD), que fala só com a node-api. Integração em [docs/central-de-comunicacoes.md](./docs/central-de-comunicacoes.md)
-- **CommunicationPopup**: Criado componente `mnt-communication-popup`, com os blocos texto, lista, citação, imagem e botão
+- **CommunicationPopup**: Criado componente `mnt-communication-popup`, com os blocos texto, lista, citação, imagem, botão e HTML
 
 ## [2.9.20] - 2026-02-25
 

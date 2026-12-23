@@ -48,7 +48,7 @@ describe('mnt-communication-popup', () => {
   });
 
   it('ignora bloco desconhecido ou malformado', async () => {
-    const { content } = await render([{ type: 'html', html: '<script></script>' }, { type: 'text', text: { $tag$: 'iframe' } }, null, { type: 'text', text: 'Oi' }]);
+    const { content } = await render([{ type: 'video', html: '<script></script>' }, { type: 'text', text: { $tag$: 'iframe' } }, null, { type: 'text', text: 'Oi' }]);
 
     expect(content.children).toHaveLength(1);
     expect(content.textContent).toBe('Oi');

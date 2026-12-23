@@ -946,7 +946,7 @@ declare namespace LocalJSX {
          */
         "blocks"?: CommunicationPopupProps['blocks'];
         /**
-          * O usuário clicou em um bloco de botão.
+          * O usuário clicou em um bloco de botão ou em um link do HTML.
          */
         "onPopupAction"?: (event: MntCommunicationPopupCustomEvent<CommunicationPopupActionDetail>) => void;
         /**

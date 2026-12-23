@@ -228,7 +228,10 @@ Sem comunicação: `{ "communication": null }` ou `204`.
 | `quote` | `text`, `author?` |
 | `image` | `url` (`http(s)`), `alt?` |
 | `button` | `label`, `url?` (`http(s)` ou caminho com `/`). Sem `url`, só fecha |
+| `html` | `html` (texto) |
 
-HTML aparece como texto. Bloco desconhecido, malformado ou com link inseguro é ignorado, e uma comunicação sem nenhum bloco válido não é exibida. O MVP tem um layout só, usado para qualquer valor de `template`.
+O bloco `html` aceita tags, `<style>` e estilo inline. O widget remove script, evento inline (`onclick`), formulário e iframe com o [DOMPurify](https://github.com/cure53/DOMPurify). O CSS do bloco vale só dentro dele, então regras para `body` ou `html` não têm efeito. Clicar num link `http(s)` ou de caminho interno conta como `click`, fecha o pop-up e chama `onAction`, como o botão. Outros links, como `mailto:`, não fazem nada.
+
+Nos outros blocos, HTML aparece como texto. Bloco desconhecido, malformado ou com link inseguro é ignorado, e uma comunicação sem nenhum bloco válido não é exibida. O MVP tem um layout só, usado para qualquer valor de `template`.
 
 Para pré-visualizar os blocos sem chamar a node-api, use o componente `<mnt-communication-popup>` do Mantra 3.x com as propriedades `template` e `blocks`.

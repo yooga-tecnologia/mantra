@@ -40,7 +40,13 @@ export interface ButtonBlock {
   url?: string;
 }
 
-export type CommunicationBlock = TextBlock | ListBlock | QuoteBlock | ImageBlock | ButtonBlock;
+/** HTML livre. O pop-up o limpa antes de exibir: script, formulário e iframe saem. */
+export interface HtmlBlock {
+  type: 'html';
+  html: string;
+}
+
+export type CommunicationBlock = TextBlock | ListBlock | QuoteBlock | ImageBlock | ButtonBlock | HtmlBlock;
 
 export interface Communication {
   id: string | number;
@@ -80,7 +86,7 @@ const LOCAL_ORIGIN = 'https://interno.invalid';
 export const isExternalUrl = (value: unknown): value is string => typeof value === 'string' && /^https?:\/\//i.test(value) && resolveOrigin(value) !== null;
 export const isInternalPath = (value: unknown): value is string => typeof value === 'string' && value.startsWith('/') && resolveOrigin(value, LOCAL_ORIGIN) === LOCAL_ORIGIN;
 
-/** Só passa bloco conhecido e bem formado. O resto (tipo novo, HTML em objeto, `javascript:`) é ignorado. */
+/** Só passa bloco conhecido e bem formado. O resto (tipo novo, objeto no lugar de texto, `javascript:`) é ignorado. */
 export function isRenderableBlock(value: unknown): value is CommunicationBlock {
   const block = value as Record<string, unknown> | null;
 
@@ -95,6 +101,8 @@ export function isRenderableBlock(value: unknown): value is CommunicationBlock {
       return isExternalUrl(block.url) && isOptionalText(block.alt);
     case 'button':
       return isText(block.label) && (block.url === undefined || block.url === null || isExternalUrl(block.url) || isInternalPath(block.url));
+    case 'html':
+      return isText(block.html);
     default:
       return false;
   }
